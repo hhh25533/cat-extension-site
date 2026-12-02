@@ -97,6 +97,10 @@ describe('page-rules: 禁止的元素與屬性（SITE-SPEC §6 第 3、4 條）'
     '<object></object>',
     '<embed>',
     '<meta http-equiv="refresh" content="0">',
+    '<frame src="x">',
+    '<frameset></frameset>',
+    '<applet></applet>',
+    '<portal src="x"></portal>',
   ];
   for (const el of FORBIDDEN_ELEMENTS) {
     test(`R10 </body> 前插入 ${el} → FORBIDDEN_ELEMENT`, async () => {
