@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隱私權政策 Privacy Policy – Pixel Cat 像素貓</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/main.js"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html"><span class="l-zh" lang="zh-Hant">← 回首頁</span><span class="l-en" lang="en">← Home</span></a>
+    <button id="lang-toggle" type="button" hidden>English</button>
+  </header>
+  <main>
+    <article class="l-zh" lang="zh-Hant">
+      <h1>Pixel Cat 像素貓－隱私權政策</h1>
+      <p>最後更新：2026-12-02</p>
+      <p>Pixel Cat 像素貓是一個在網頁上顯示像素貓的 Chrome 擴充功能。</p>
+      <h2>摘要</h2>
+      <p>Pixel Cat 不蒐集、不傳送、不販售、不分享任何個人資料，也不發出任何網路請求。</p>
+      <h2>擴充功能儲存的資料</h2>
+      <p>以下資料<strong>只存在你的裝置上</strong>（<code>chrome.storage.local</code>）：</p>
+      <ul>
+        <li>你的設定：主題與顏色、說話頻率、自訂台詞、提醒與番茄鐘選項、資源提醒門檻、網域黑名單。</li>
+        <li>番茄鐘的計時狀態、貓咪上次的位置與狀態、上次餵食的時間。</li>
+      </ul>
+      <p>這些資料不會傳送到任何地方；移除擴充功能時會一併刪除。</p>
+      <h2>擴充功能從網頁讀取的資料</h2>
+      <p>在有顯示貓咪的網頁上，content script 只讀取：</p>
+      <ul>
+        <li><code>performance.memory</code>（JS 記憶體用量；瀏覽器有提供時才讀）</li>
+        <li>Resource Timing 紀錄（只取傳輸量），用來估算傳輸的位元組數</li>
+        <li>頁面中的元素數量</li>
+      </ul>
+      <p>這些數字只在本機用來顯示「資源提醒」與工具列彈出視窗的「本頁」數據。</p>
+      <p>content script 也會拿目前網頁的主機名稱（例如 <code>example.com</code>）比對你的網域黑名單，用來決定要不要顯示貓咪。主機名稱只在當下比對，不會儲存或傳送。</p>
+      <p>擴充功能不讀取網頁文字、表單內容、cookie、瀏覽紀錄或其他任何網頁資料；從網頁讀到的任何東西都不會被儲存或傳送。</p>
+      <h2>網路與遠端程式碼</h2>
+      <p>擴充功能不發出任何網路請求，也不載入任何遠端程式碼、腳本或圖片；所有程式碼與圖片都包在套件裡。</p>
+      <h2>權限</h2>
+      <table>
+        <thead>
+          <tr><th>權限</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>storage</code></td><td>在本機儲存你的設定與貓咪的狀態。</td></tr>
+          <tr><td><code>alarms</code></td><td>排定伸展、喝水與番茄鐘提醒。</td></tr>
+          <tr><td><code>notifications</code></td><td>目前分頁沒有貓咪時，用系統通知送出提醒。</td></tr>
+          <tr><td>在 <code>http://*/*</code> 與 <code>https://*/*</code> 執行 content script</td><td>在網頁上顯示貓咪。</td></tr>
+        </tbody>
+      </table>
+      <h2>第三方</h2>
+      <p>沒有。沒有任何分析、廣告或追蹤。</p>
+      <h2>政策變更</h2>
+      <p>本政策若有變更，會在同一個位置發布新版並更新日期。</p>
+      <h2>聯絡方式</h2>
+      <p>對本政策有疑問，請到 <a href="https://github.com/hhh25533/cat-extension-site/issues">https://github.com/hhh25533/cat-extension-site/issues</a> 開 issue。</p>
+    </article>
+    <article class="l-en" lang="en">
+      <h1>Pixel Cat – Privacy Policy</h1>
+      <p>Last updated: 2026-12-02</p>
+      <p>Pixel Cat is a Chrome extension that shows a pixel-art cat on web pages.</p>
+      <h2>Summary</h2>
+      <p>Pixel Cat does not collect, transmit, sell or share any personal data. It makes no network requests.</p>
+      <h2>What the extension stores</h2>
+      <p>The following is saved <strong>only on your device</strong>, in <code>chrome.storage.local</code>:</p>
+      <ul>
+        <li>Your settings: theme and colors, speech frequency, custom lines, reminder and Pomodoro options, resource-alert thresholds, and your domain blacklist.</li>
+        <li>The Pomodoro timer state, the cat's last position and state, and the time you last fed the cat.</li>
+      </ul>
+      <p>This data is never sent anywhere. Uninstalling the extension removes it.</p>
+      <h2>What the extension reads from web pages</h2>
+      <p>On pages where the cat appears, the content script reads only:</p>
+      <ul>
+        <li><code>performance.memory</code> (JS heap size), where the browser provides it</li>
+        <li>Resource Timing entries (transfer sizes only), used to estimate bytes transferred</li>
+        <li>The number of elements in the document</li>
+      </ul>
+      <p>These numbers are used locally to show the "resource alert" and the popup's "this page" figures.</p>
+      <p>The content script also checks the current page's host name (for example <code>example.com</code>) against your domain blacklist, so it can decide whether to show the cat. The host name is compared on the spot and is never stored or transmitted.</p>
+      <p>The extension does not read page text, form contents, cookies, your browsing history, or any other page data. Nothing read from a page is stored or transmitted.</p>
+      <h2>Network and remote code</h2>
+      <p>The extension makes no network requests and loads no remote code, scripts or images. All code and images are bundled in the package.</p>
+      <h2>Permissions</h2>
+      <table>
+        <thead>
+          <tr><th>Permission</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>storage</code></td><td>Save your settings and the cat's state locally.</td></tr>
+          <tr><td><code>alarms</code></td><td>Schedule stretch, water and Pomodoro reminders.</td></tr>
+          <tr><td><code>notifications</code></td><td>Show a system notification for a reminder when the current tab has no cat.</td></tr>
+          <tr><td>Content script on <code>http://*/*</code> and <code>https://*/*</code></td><td>Display the cat on web pages.</td></tr>
+        </tbody>
+      </table>
+      <h2>Third parties</h2>
+      <p>None. No analytics, advertising or tracking of any kind.</p>
+      <h2>Changes</h2>
+      <p>If this policy changes, the updated version will be published at the same location with a new date.</p>
+      <h2>Contact</h2>
+      <p>Questions about this policy: open an issue at <a href="https://github.com/hhh25533/cat-extension-site/issues">https://github.com/hhh25533/cat-extension-site/issues</a></p>
+    </article>
+  </main>
+  <footer>
+    <p><a href="index.html"><span class="l-zh" lang="zh-Hant">回首頁</span><span class="l-en" lang="en">Home</span></a></p>
+    <p class="copyright">© 2026 Pixel Cat</p>
+  </footer>
+</body>
+</html>
