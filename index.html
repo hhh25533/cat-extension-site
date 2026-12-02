@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Cat 像素貓</title>
+  <meta name="description" content="Pixel Cat：一隻住在網頁上的像素貓 Chrome 擴充功能。A pixel-art cat that lives on your web pages.">
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/main.js"></script>
+</head>
+<body>
+  <header>
+    <img src="assets/icon-128.png" alt="Pixel Cat" width="128" height="128">
+    <h1 class="l-zh" lang="zh-Hant">Pixel Cat 像素貓</h1>
+    <h1 class="l-en" lang="en">Pixel Cat</h1>
+    <p class="l-zh" lang="zh-Hant">一隻住在網頁上的像素貓：會走、會呼吸、會說話，還會提醒你休息。</p>
+    <p class="l-en" lang="en">A pixel-art cat that lives on your web pages: it walks, breathes, talks, and reminds you to take breaks.</p>
+    <p class="l-zh" lang="zh-Hant">Chrome 擴充功能・即將上架 Chrome 線上應用程式商店</p>
+    <p class="l-en" lang="en">Chrome extension · Coming soon to the Chrome Web Store</p>
+    <button id="lang-toggle" type="button" hidden>English</button>
+  </header>
+  <main>
+    <section id="features">
+      <h2 class="l-zh" lang="zh-Hant">功能</h2>
+      <h2 class="l-en" lang="en">Features</h2>
+      <ul class="l-zh" lang="zh-Hant">
+        <li><strong>網頁上的貓</strong>：在一般網頁底部走動、坐下、躺下、睡覺，待機時偶爾轉頭看你；游標靠近會跟著走。</li>
+        <li><strong>互動</strong>：點一下會撒嬌冒愛心，拖曳可以把牠拎起來、放開會落地；也可以從工具列彈出視窗餵牠吃飯。</li>
+        <li><strong>說話</strong>：依你設定的頻率隨機說話，可關閉內建台詞並加入自訂台詞。</li>
+        <li><strong>換毛色</strong>：內建 indigo／orange／black／cream 四種，也可自訂毛色與肚子色（只換調色盤，不改像素）。</li>
+        <li><strong>提醒</strong>：久坐伸展、喝水提醒，以及番茄鐘；分頁沒有貓時改用系統通知。</li>
+        <li><strong>資源提醒</strong>：目前分頁的 JS 記憶體、DOM 元素數、傳輸量超過你設定的門檻時，貓會告訴你（數字是粗估，不是開發人員工具等級的量測）。</li>
+        <li><strong>黑名單</strong>：指定網域不顯示貓咪。</li>
+      </ul>
+      <ul class="l-en" lang="en">
+        <li><strong>A cat on the page</strong> – walks along the bottom of ordinary web pages, sits, lies down and sleeps; it occasionally turns to look at you and follows your cursor when you get close.</li>
+        <li><strong>Interaction</strong> – click for a purr and floating hearts; drag to pick the cat up and release to let it drop. You can also feed it from the toolbar popup.</li>
+        <li><strong>Talking</strong> – speaks at random at a frequency you choose. Use the built-in lines, your own, or both.</li>
+        <li><strong>Fur colors</strong> – indigo, orange, black or cream, or pick your own fur and belly colors. Only the palette changes; the pixels stay the same.</li>
+        <li><strong>Reminders</strong> – stretch and drink-water reminders plus a Pomodoro timer. When a tab has no cat, you get a system notification instead.</li>
+        <li><strong>Resource alerts</strong> – the cat tells you when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set. Figures are rough estimates, not DevTools-grade measurements.</li>
+        <li><strong>Blacklist</strong> – choose websites where the cat never shows up.</li>
+      </ul>
+    </section>
+    <section id="privacy">
+      <h2 class="l-zh" lang="zh-Hant">隱私</h2>
+      <h2 class="l-en" lang="en">Privacy</h2>
+      <ul class="l-zh" lang="zh-Hant">
+        <li>不發出任何網路請求；沒有分析、廣告或帳號。</li>
+        <li>設定只存在你的裝置上。</li>
+        <li>只從網頁讀取效能計數與元素數量，不讀網頁文字、表單或 cookie。</li>
+        <li>只申請三個權限：storage、alarms、notifications。</li>
+      </ul>
+      <ul class="l-en" lang="en">
+        <li>No network requests, no analytics, no ads, no accounts.</li>
+        <li>Settings stay on your device.</li>
+        <li>Reads only performance counters and an element count from pages – never page text, forms or cookies.</li>
+        <li>Asks for only three permissions: storage, alarms, notifications.</li>
+      </ul>
+      <p><a href="privacy.html"><span class="l-zh" lang="zh-Hant">閱讀完整的隱私權政策</span><span class="l-en" lang="en">Read the full privacy policy</span></a></p>
+    </section>
+    <section id="language">
+      <h2 class="l-zh" lang="zh-Hant">介面語言</h2>
+      <h2 class="l-en" lang="en">Interface language</h2>
+      <p class="l-zh" lang="zh-Hant">擴充功能的介面與內建台詞目前是繁體中文；可以在設定頁換成你自己的台詞。</p>
+      <p class="l-en" lang="en">The extension's interface and built-in cat lines are currently in Traditional Chinese. You can replace the lines with your own on the settings page.</p>
+    </section>
+    <section id="support">
+      <h2 class="l-zh" lang="zh-Hant">支持作者</h2>
+      <h2 class="l-en" lang="en">Support</h2>
+      <p class="l-zh" lang="zh-Hant">喜歡這隻貓的話，可以請我喝杯咖啡。</p>
+      <p class="l-en" lang="en">If you enjoy the cat, you can buy me a coffee.</p>
+      <p><a id="bmc-link" class="bmc" href="https://www.buymeacoffee.com/"><span class="l-zh" lang="zh-Hant">請我喝杯咖啡</span><span class="l-en" lang="en">Buy Me a Coffee</span></a></p>
+    </section>
+  </main>
+  <footer>
+    <p><a href="privacy.html"><span class="l-zh" lang="zh-Hant">隱私權政策</span><span class="l-en" lang="en">Privacy policy</span></a> <a href="https://github.com/hhh25533/cat-extension-site/issues"><span class="l-zh" lang="zh-Hant">問題回報</span><span class="l-en" lang="en">Report an issue</span></a></p>
+    <p class="copyright">© 2026 Pixel Cat</p>
+  </footer>
+</body>
+</html>
