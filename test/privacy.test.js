@@ -145,8 +145,9 @@ describe('頁面集合與 README.md', () => {
   test('Y11 README 每個 Ko-fi 網址（任何大小寫、子網域、編碼）都精確等於 https://ko-fi.com/ + KOFI_ACCOUNT', () => {
     const tokens = readRepoFile(README).match(/https?:\/\/[^\s<>()"'`\]]+/gi) ?? [];
     const kofiUrls = tokens.filter((token) => {
-      const { hostname } = new URL(token);
-      return (hostname === 'ko-fi.com' || hostname.endsWith('.ko-fi.com')) && token !== KOFI_SCRIPT_SRC;
+      // 結尾點（含 %2e）正規化：URL 會把 ko-fi.com%2e 解成主機 ko-fi.com.，不去掉結尾點就會漏篩。
+      const host = new URL(token).hostname.replace(/\.+$/, '');
+      return (host === 'ko-fi.com' || host.endsWith('.ko-fi.com')) && token !== KOFI_SCRIPT_SRC;
     });
     expect(kofiUrls.length).toBeGreaterThanOrEqual(1);
     expect(kofiUrls).toEqual(kofiUrls.map(() => 'https://ko-fi.com/' + KOFI_ACCOUNT));
