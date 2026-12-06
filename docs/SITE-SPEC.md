@@ -77,8 +77,8 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 頁尾 `footer` | 連結「隱私權政策」（`privacy.html`）、「問題回報」（`https://github.com/hhh25533/cat-extension-site/issues`）；`© 2026 Pixel Cat` | 連結「Privacy policy」、「Report an issue」 |
 
 ### 4.1 Ko-fi 連結（2026-12-06 起取代 Buy Me a Coffee）
-- Ko-fi 帳號是 `davidting`，單一來源是 `assets/kofi.js` 的 `KOFI_ACCOUNT`（§4.2）。
-- 全站只有一個 Ko-fi 連結：`index.html` `#support` 區塊的 `<a id="kofi-link" class="kofi" href="https://ko-fi.com/davidting">`，按鈕文字是上表那一對；`href` 必須等於 `https://ko-fi.com/` ＋ `KOFI_ACCOUNT`（測試比對）。沒有 JS 或 widget 載入失敗時，這個一般連結仍可用。
+- Ko-fi 帳號是 `findingfuns`（2026-12-06 使用者更正帳號），單一來源是 `assets/kofi.js` 的 `KOFI_ACCOUNT`（§4.2）。
+- 全站只有一個 Ko-fi 連結：`index.html` `#support` 區塊的 `<a id="kofi-link" class="kofi" href="https://ko-fi.com/findingfuns">`，按鈕文字是上表那一對；`href` 必須等於 `https://ko-fi.com/` ＋ `KOFI_ACCOUNT`（測試比對）。沒有 JS 或 widget 載入失敗時，這個一般連結仍可用。
 - 樣式 `.kofi`（在 `assets/style.css`，取代原本的 `.bmc`）：背景 `#794bc4`、文字 `#fff`（與 widget 按鈕同色）。
 - Buy Me a Coffee 全站移除：`index.html`、`privacy.html`、`assets/` 底下的檔案與 `README.md` 都不得再出現 `buymeacoffee`／`bmc-link`／`.bmc`；§6 的外部連結白名單也移除 Buy Me a Coffee 的主機。
 
@@ -87,7 +87,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 
 - **載入**：`index.html` 的 `<head>` 內、CSP meta 之後放一個 `<script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>`——不得有 `type`、`async`、`defer`、`integrity`、`crossorigin` 或其他任何屬性，也不得有內文。它是會阻擋解析的傳統 script，一定在 `type="module"` 的 `assets/main.js`（延後到解析完才執行）之前跑完，所以 `draw()` 執行時 `window.kofiWidgetOverlay` 已存在。外部網址的單一來源是 `test/page-rules.js` 的 `KOFI_SCRIPT_SRC`。
 - **初始化**：CSP 禁止內嵌 script，`draw()` 呼叫放在 `assets/kofi.js`：
-  - `export const KOFI_ACCOUNT = 'davidting'`
+  - `export const KOFI_ACCOUNT = 'findingfuns'`
   - `export const KOFI_OPTIONS`：凍結的物件，內容恰為 `type: 'floating-chat'`、`'floating-chat.donateButton.text': 'Support me'`、`'floating-chat.donateButton.background-color': '#794bc4'`、`'floating-chat.donateButton.text-color': '#fff'`（以上四項逐字照使用者提供的程式碼）、`'floating-chat.stylesheets': '[]'`（本站加的：不載入 widget 預設的 Google Fonts 樣式表，少一個第三方；widget 字型改用系統字型）。
   - `export function drawKofi(win)`：若 `win.kofiWidgetOverlay.draw` 是函式，呼叫一次 `draw(KOFI_ACCOUNT, <KOFI_OPTIONS 的未凍結淺拷貝>)` 並回傳 `true`（widget 會改寫傳入的設定物件，所以不能傳凍結的原物件）；`win` 不是一般物件（`typeof win !== 'object'` 或 `null`；函式也不接受）、沒有 `kofiWidgetOverlay`、`draw` 不是函式、存取或呼叫時丟例外，一律回傳 `false`，不得拋出例外（widget 壞掉不能影響語言切換與頁面其他部分）。
   - `assets/main.js` 依序呼叫 `init(window)`、`drawKofi(window)`；`privacy.html` 沒載入 widget script，`drawKofi` 回傳 `false`、什麼都不做。
