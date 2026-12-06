@@ -191,6 +191,8 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
     'https://ko-fi.com:8443/davidting',
     'https://user@ko-fi.com/davidting',
     'https://ko-fi.com.evil.example/',
+    'https://www.buymeacoffee.com/someone',
+    'https://buymeacoffee.com/',
   ];
   for (const href of UNSAFE_LINK_HREFS) {
     test(`R14 <a href=${JSON.stringify(href)}> → LINK_BAD`, async () => {
@@ -200,8 +202,6 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
   }
 
   const ALLOWED_LINK_HREFS = [
-    'https://www.buymeacoffee.com/someone',
-    'https://buymeacoffee.com/',
     'privacy.html?lang=zh-Hant#top',
     'index.html#x',
     'https://ko-fi.com/davidting',
@@ -380,6 +380,7 @@ describe('page-rules: Ko-fi widget 頁（SITE-SPEC §6 第 1、3 條）', () => 
     expect(KOFI_SCRIPT_SRC).toBe('https://storage.ko-fi.com/cdn/scripts/overlay-widget.js');
     expect(KOFI_PAGES).toEqual(['index.html']);
     expect(Object.isFrozen(KOFI_PAGES)).toBe(true);
-    expect(EXTERNAL_HOSTS).toEqual(['github.com', 'www.buymeacoffee.com', 'buymeacoffee.com', 'ko-fi.com']);
+    expect(EXTERNAL_HOSTS).toEqual(['github.com', 'ko-fi.com']);
+    expect(Object.isFrozen(EXTERNAL_HOSTS)).toBe(true);
   });
 });

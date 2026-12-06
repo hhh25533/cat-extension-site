@@ -3,7 +3,7 @@
 import { describe, test, expect } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkPage, PAGES } from './page-rules.js';
+import { checkPage, KOFI_SCRIPT_SRC, PAGES } from './page-rules.js';
 import { ROOT, exists, pageText, readRepoFile } from './helpers.js';
 
 const PAGE = 'privacy.html';
@@ -13,8 +13,6 @@ const ISSUES_URL = 'https://github.com/hhh25533/cat-extension-site/issues';
 // SITE-SPEC §5「網站說明」的中英文案（逐字）
 const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
 const NOTICE_EN = "This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
-// 暫時與 page-rules.js 的 KOFI_SCRIPT_SRC 各寫一份；spec-05 改為 import
-const KOFI_SCRIPT_URL = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
 
 describe('privacy.html（隱私權政策）', () => {
   // Y1：AC-S4、AC-S6，privacy.html 通過檢查器全部規則（含雙語成對、lang 與 class 一致）
@@ -103,7 +101,7 @@ describe('privacy.html（隱私權政策）', () => {
     const srcs = [];
     const rewriter = new HTMLRewriter().on('script', { element(el) { srcs.push(el.getAttribute('src')); } });
     await rewriter.transform(new Response(html)).text();
-    expect(srcs).not.toContain(KOFI_SCRIPT_URL);
+    expect(srcs).not.toContain(KOFI_SCRIPT_SRC);
     expect(html).not.toContain('storage.ko-fi.com');
     expect(html).not.toContain('TODO_FILL');
   });

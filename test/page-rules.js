@@ -5,7 +5,7 @@ export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img
 export const CSP_KOFI = "default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests";
 export const KOFI_SCRIPT_SRC = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
 export const KOFI_PAGES = Object.freeze(['index.html']);
-export const EXTERNAL_HOSTS = Object.freeze(['github.com', 'www.buymeacoffee.com', 'buymeacoffee.com', 'ko-fi.com']);
+export const EXTERNAL_HOSTS = Object.freeze(['github.com', 'ko-fi.com']);
 export const PAGES = Object.freeze(['index.html', 'privacy.html']);
 export const CODES = Object.freeze([
   'CSP_MISSING', 'CSP_ORDER', 'REFERRER_MISSING', 'SCRIPT_INLINE', 'SCRIPT_BAD',
