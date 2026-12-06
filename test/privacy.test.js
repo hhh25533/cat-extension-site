@@ -14,6 +14,8 @@ const ISSUES_URL = 'https://github.com/hhh25533/cat-extension-site/issues';
 // SITE-SPEC §5「網站說明」的中英文案（逐字）
 const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
 const NOTICE_EN = "This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
+// SITE-SPEC §5 的 <title> 逐字（en dash 是 U+2013）
+const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Cat 像素貓';
 
 describe('privacy.html（隱私權政策）', () => {
   // Y1：AC-S4、AC-S6，privacy.html 通過檢查器全部規則（含雙語成對、lang 與 class 一致）
@@ -105,6 +107,34 @@ describe('privacy.html（隱私權政策）', () => {
     expect(srcs).not.toContain(KOFI_SCRIPT_SRC);
     expect(html).not.toContain('storage.ko-fi.com');
     expect(html).not.toContain('TODO_FILL');
+  });
+
+  // Y12：AC-S7，privacy.html 的 <title> 恰好一個，逐元素 trim 後逐字等於 §5
+  test('Y12 privacy.html 的 title 恰好一個，文字逐字等於 §5', async () => {
+    const titles = [];
+    const rewriter = new HTMLRewriter().on('title', {
+      element() { titles.push(''); },
+      text(t) { titles[titles.length - 1] += t.text; },
+    });
+    await rewriter.transform(new Response(readRepoFile(PAGE))).text();
+    expect(titles.map((s) => s.trim())).toEqual([PRIVACY_TITLE]);
+  });
+
+  // Y13：AC-S11，privacy.html 恰好一個 script（assets/main.js 的 module）與一個 rel=stylesheet 的 link（assets/style.css）
+  test('Y13 privacy.html 的 script 只有 {type: module, src: assets/main.js}，stylesheet link 只有 {rel: stylesheet, href: assets/style.css}', async () => {
+    const scripts = [];
+    const stylesheets = [];
+    const rewriter = new HTMLRewriter()
+      .on('script', { element(el) { scripts.push(Object.fromEntries([...el.attributes])); } })
+      .on('link', {
+        element(el) {
+          const attrs = Object.fromEntries([...el.attributes]);
+          if (attrs.rel === 'stylesheet') stylesheets.push(attrs);
+        },
+      });
+    await rewriter.transform(new Response(readRepoFile(PAGE))).text();
+    expect(scripts).toEqual([{ type: 'module', src: 'assets/main.js' }]);
+    expect(stylesheets).toEqual([{ rel: 'stylesheet', href: 'assets/style.css' }]);
   });
 });
 

@@ -11,21 +11,29 @@ const LOCKFILES = ['bun.lock', 'bun.lockb', 'package-lock.json', 'yarn.lock', 'p
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
 const HIDE_ZH = /html\[data-lang="en"\]\s+\.l-zh\s*\{\s*display:\s*none;?\s*\}/;
 const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s*\}/;
+// SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
+const TITLE = 'Pixel Cat 像素貓';
+const DESCRIPTION = 'Pixel Cat：一隻住在網頁上的像素貓 Chrome 擴充功能。A pixel-art cat that lives on your web pages.';
 
 /** 對整份 HTML 中符合 selector 的元素逐一呼叫 onElement（元素物件只在回呼內有效）。 */
 async function eachElement(html, selector, onElement) {
   await new HTMLRewriter().on(selector, { element: onElement }).transform(new Response(html)).text();
 }
 
-/** 收集符合 selector 的每個元素的文字（各自空白正規化），依文件順序回傳。 */
-async function textsOf(html, selector) {
+/** 收集符合 selector 的每個元素的文字（只 trim，不合併內部空白），依文件順序回傳。 */
+async function rawTextsOf(html, selector) {
   const texts = [];
   const rewriter = new HTMLRewriter().on(selector, {
     element() { texts.push(''); },
     text(t) { texts[texts.length - 1] += t.text; },
   });
   await rewriter.transform(new Response(html)).text();
-  return texts.map((s) => s.replace(/\s+/g, ' ').trim());
+  return texts.map((s) => s.trim());
+}
+
+/** 收集符合 selector 的每個元素的文字（各自空白正規化），依文件順序回傳。 */
+async function textsOf(html, selector) {
+  return (await rawTextsOf(html, selector)).map((s) => s.replace(/\s+/g, ' ').trim());
 }
 
 /** 收集符合 selector 的元素內文字，空白正規化後回傳。 */
@@ -103,11 +111,12 @@ describe('index.html（雙語說明頁）', () => {
     expect(hrefs).toContain('https://github.com/hhh25533/cat-extension-site/issues');
   });
 
-  // X6：AC-S6，style.css 的兩條隱藏規則；不載入外部資源
-  test('X6 style.css 有兩條獨立的隱藏規則，沒有 @import 與 url(', () => {
+  // X6：AC-S6，style.css 的兩條隱藏規則（不在 CSS 註解內）；不載入外部資源
+  test('X6 style.css 有兩條獨立的隱藏規則（排除註解），沒有 @import 與 url(', () => {
     const css = readRepoFile('assets/style.css');
-    expect(css).toMatch(HIDE_ZH);
-    expect(css).toMatch(HIDE_EN);
+    const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(cssNoComments).toMatch(HIDE_ZH);
+    expect(cssNoComments).toMatch(HIDE_EN);
     expect(css).not.toContain('@import');
     expect(css).not.toContain('url(');
   });
@@ -165,5 +174,24 @@ describe('index.html（雙語說明頁）', () => {
   test('X11 index.html、assets 的原始碼都不含 TODO_FILL', () => {
     const files = ['index.html', 'assets/style.css', 'assets/lang.js', 'assets/main.js', 'assets/kofi.js'];
     expect(files.filter((f) => readRepoFile(f).includes('TODO_FILL'))).toEqual([]);
+  });
+
+  // X12：AC-S7，index.html 的 <title> 與 meta[name=description] 各恰好一個，且逐字等於 §4
+  test('X12 index.html 的 title 與 meta[name=description] 各恰好一個，逐字等於 §4', async () => {
+    const html = readRepoFile('index.html');
+    expect(await rawTextsOf(html, 'title')).toEqual([TITLE]);
+    const descriptions = [];
+    await eachElement(html, 'meta[name="description"]', (el) => descriptions.push(el.getAttribute('content')));
+    expect(descriptions).toEqual([DESCRIPTION]);
+  });
+
+  // X13：AC-S11，index.html 恰好一個 rel=stylesheet 的 link，屬性全部等於 assets/style.css（接線斷掉就沒有樣式與語言隱藏）
+  test('X13 index.html 的 stylesheet link 恰好一個，屬性等於 {rel: stylesheet, href: assets/style.css}', async () => {
+    const links = [];
+    const rewriter = new HTMLRewriter().on('link', {
+      element(el) { links.push(Object.fromEntries([...el.attributes])); },
+    });
+    await rewriter.transform(new Response(readRepoFile('index.html'))).text();
+    expect(links.filter((l) => l.rel === 'stylesheet')).toEqual([{ rel: 'stylesheet', href: 'assets/style.css' }]);
   });
 });
