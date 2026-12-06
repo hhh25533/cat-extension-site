@@ -160,9 +160,9 @@ describe('頁面集合與 README.md', () => {
       'https://hhh25533.github.io/cat-extension-site/',
     ]) expect(readme).toContain(s);
     for (const s of [
-      '/Users/',
-      'hhh25533/cat-extension.git',
-      'github.com/hhh25533/cat-extension/',
+      '/' + 'Users/',
+      'hhh25533/cat-extension' + '.git',
+      'github.com/hhh25533/cat-extension' + '/',
       'buymeacoffee',
       'bmc-link',
     ]) {
