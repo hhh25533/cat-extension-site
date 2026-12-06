@@ -163,6 +163,15 @@ describe('AC-S3 storage／location 丟例外時不崩', () => {
     expect(lang).toBe('en');
     expect(win.document.documentElement.attrs.lang).toBe('en');
   });
+
+  test('T23 navigator getter 丟例外（§3.2：當作沒有值）：init 不拋出，回 zh-Hant', () => {
+    const win = fakeWin({ search: '' });
+    Object.defineProperty(win, 'navigator', { get() { throw new Error('denied'); } });
+    let lang;
+    expect(() => { lang = init(win); }).not.toThrow();
+    expect(lang).toBe('zh-Hant');
+    expect(win.document.documentElement.getAttribute('data-lang')).toBe('zh-Hant');
+  });
 });
 
 describe('輸出只用安全 DOM API', () => {
