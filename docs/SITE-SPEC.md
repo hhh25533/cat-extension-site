@@ -112,14 +112,14 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 頁面分兩種：**widget 頁**（`test/page-rules.js` 的 `KOFI_PAGES`，目前只有 `index.html`）與**一般頁**（其他，目前是 `privacy.html`）。檢查器以 `checkPage(html, { exists, kofi })` 區分，`kofi` 省略時當 `false`（一般頁，最嚴格），給了但不是布林值就丟 `TypeError`。
 
 每個頁面都必須：
-1. `<head>` 元素內（不在 `<template>` 裡）有 CSP meta，放在任何 `<script>`、`<link>` 之前，字串必須與單一來源（`test/page-rules.js`）完全相同；不在 `<head>` 內、在 `<template>` 內、或字串不相同，都算沒有（`CSP_MISSING`）：
+1. `<head>` 元素內（不在 `<template>` 裡）有 CSP meta，放在任何 `<script>`、`<link>` 之前，字串必須與單一來源（`test/page-rules.js`）完全相同；不在 `<head>` 內、在 `<template>` 內、出現在 `<body>` 或任何非 head 內容元素（head 內容只有 `html`、`head`、`title`、`meta`、`link`、`script`、`style`、`base`、`noscript`、`template`）之後（缺 `</head>` 時也一樣）、或字串不相同，都算沒有（`CSP_MISSING`）：
    - 一般頁：`CSP` 常數＝`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
    - widget 頁：`CSP_KOFI` 常數＝`default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
 2. 有 `<meta name="referrer" content="no-referrer">`。
 3. 沒有內嵌程式或樣式：`<script>` 一律 `type="module"` 且 `src` 是 `assets/` 底下存在的 `.js`；唯一例外是 widget 頁上**恰好一個**只有 `src="<KOFI_SCRIPT_SRC>"`、沒有其他屬性的 Ko-fi script（§4.2）。一般頁出現 Ko-fi script、或 Ko-fi script 帶其他屬性／網址不完全相同，都是 `SCRIPT_BAD`；widget 頁上合格的 Ko-fi script 不是恰好一個就是 `KOFI_SCRIPT`。任何 `<script>` 有內文都是 `SCRIPT_INLINE`。頁面原始碼沒有 `<style>` 元素、`style` 屬性、任何 `on*` 事件屬性（widget 執行時自己插入的不算頁面原始碼，由 CSP 管）。
 4. 頁面原始碼沒有 `<iframe>`、`<frame>`、`<object>`、`<embed>`、`<form>`、`<base>`；沒有 `target`、`srcdoc` 屬性。（widget 執行時建立的 iframe 由 CSP 的 `frame-src` 管。）
 5. 資源（`<link href>`、`<img src>`）一律是 repo 內存在的相對路徑；不得有 scheme、`//`、開頭 `/`、`..`、反斜線。
-6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機完全等於白名單（`github.com`、`ko-fi.com`）、沒有帳密與連接埠的外部網址（原始 `href` 的主機部分不得出現 `:` 連接埠，含預設的 `:443`）。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
+6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機完全等於白名單（`github.com`、`ko-fi.com`）、沒有帳密與連接埠的外部網址（原始 `href` 的主機部分——scheme 之後去掉所有開頭斜線、到第一個 `/`、`?`、`#` 之前——不得出現 `:`，含預設的 `:443`；`https:////github.com:443/` 這類多斜線寫法也一樣）。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
 7. 每個 `<img>` 有非空的 `alt`。
 8. 任何元素都不得有重複的屬性（屬性名不分大小寫；瀏覽器取第一個、檢查器若取最後一個會漏判）→ `DUP_ATTR`。
 
