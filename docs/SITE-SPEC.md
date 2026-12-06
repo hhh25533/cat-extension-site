@@ -13,13 +13,14 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | `privacy.html` | 隱私權政策（§5） |
 | `assets/style.css` | 全站樣式（唯一的樣式來源，含 §3 的隱藏規則） |
 | `assets/lang.js` | 語言切換邏輯（§3，可單元測試的 ES module） |
-| `assets/main.js` | 進入點：只做 `init(window)` |
+| `assets/main.js` | 進入點：依序 `init(window)`、`drawKofi(window)`（§4.2） |
+| `assets/kofi.js` | Ko-fi 帳號與 floating-chat widget 設定的單一來源、`drawKofi`（§4.2，可單元測試的 ES module） |
 | `assets/icon-128.png`、`assets/icon-32.png` | 擴充功能圖示（由擴充功能建置產物複製，像素圖） |
 | `test/page-rules.js` | 頁面靜態規則檢查器（§6） |
 | `test/*.test.js` | `bun test` 測試 |
 | `package.json` | 只有 `test` script，**沒有任何依賴**（不產生 lockfile） |
 | `.nojekyll` | 讓 Pages 原樣發佈，不經 Jekyll |
-| `README.md` | 本 repo 說明、如何替換 Buy Me a Coffee 連結、隱私權政策同步規則 |
+| `README.md` | 本 repo 說明、Ko-fi 連結與 widget 怎麼改（§4.3）、隱私權政策同步規則、`TODO_FILL:` 待填清單 |
 
 ## 2. 用語
 
@@ -60,40 +61,84 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 功能 6 | **資源提醒**：目前分頁的 JS 記憶體、DOM 元素數、傳輸量超過你設定的門檻時，貓會告訴你（數字是粗估，不是開發人員工具等級的量測）。 | **Resource alerts** – the cat tells you when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set. Figures are rough estimates, not DevTools-grade measurements. |
 | 功能 7 | **黑名單**：指定網域不顯示貓咪。 | **Blacklist** – choose websites where the cat never shows up. |
 | `#privacy` 標題 | 隱私 | Privacy |
+| 擴充功能小標（`h3`，在隱私 1～4 之前） | 擴充功能 | The extension |
 | 隱私 1 | 不發出任何網路請求；沒有分析、廣告或帳號。 | No network requests, no analytics, no ads, no accounts. |
 | 隱私 2 | 設定只存在你的裝置上。 | Settings stay on your device. |
 | 隱私 3 | 只從網頁讀取效能計數與元素數量，不讀網頁文字、表單或 cookie。 | Reads only performance counters and an element count from pages – never page text, forms or cookies. |
 | 隱私 4 | 只申請三個權限：storage、alarms、notifications。 | Asks for only three permissions: storage, alarms, notifications. |
+| 網站小標（`h3`，在隱私 4 之後） | 本網站 | This website |
+| 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The extension itself never connects to Ko-fi or any other site. |
 | 隱私連結（`privacy.html`） | 閱讀完整的隱私權政策 | Read the full privacy policy |
 | `#language` 標題 | 介面語言 | Interface language |
 | 語言說明 | 擴充功能的介面與內建台詞目前是繁體中文；可以在設定頁換成你自己的台詞。 | The extension's interface and built-in cat lines are currently in Traditional Chinese. You can replace the lines with your own on the settings page. |
 | `#support` 標題 | 支持作者 | Support |
-| 支持說明 | 喜歡這隻貓的話，可以請我喝杯咖啡。 | If you enjoy the cat, you can buy me a coffee. |
-| Buy Me a Coffee 按鈕 | 請我喝杯咖啡 | Buy Me a Coffee |
+| 支持說明 | 喜歡這隻貓的話，可以在 Ko-fi 請我喝杯咖啡。 | If you enjoy the cat, you can buy me a coffee on Ko-fi. |
+| Ko-fi 按鈕（§4.1） | 在 Ko-fi 支持我 | Support me on Ko-fi |
 | 頁尾 `footer` | 連結「隱私權政策」（`privacy.html`）、「問題回報」（`https://github.com/hhh25533/cat-extension-site/issues`）；`© 2026 Pixel Cat` | 連結「Privacy policy」、「Report an issue」 |
 
-### 4.1 Buy Me a Coffee 連結（單一來源）
-- 全站只有一個 Buy Me a Coffee 連結：`index.html` 的 `<a id="bmc-link" class="bmc" href="https://www.buymeacoffee.com/">`，按鈕文字是上表那一對。
-- 目前是**佔位連結**（Buy Me a Coffee 首頁，不是任何人的個人頁）。申請帳號後，只要把這一個 `href` 改成 `https://www.buymeacoffee.com/<你的帳號>`；測試會檢查全站 HTML／CSS／JS 只出現一次 `buymeacoffee.com`。
-- 不嵌入 Buy Me a Coffee 的官方 widget script（會載入第三方程式、違反 §6 的 CSP 與「沒有第三方」的隱私承諾），只用一般連結。
+### 4.1 Ko-fi 連結（2026-12-06 起取代 Buy Me a Coffee）
+- Ko-fi 帳號是 `davidting`，單一來源是 `assets/kofi.js` 的 `KOFI_ACCOUNT`（§4.2）。
+- 全站只有一個 Ko-fi 連結：`index.html` `#support` 區塊的 `<a id="kofi-link" class="kofi" href="https://ko-fi.com/davidting">`，按鈕文字是上表那一對；`href` 必須等於 `https://ko-fi.com/` ＋ `KOFI_ACCOUNT`（測試比對）。沒有 JS 或 widget 載入失敗時，這個一般連結仍可用。
+- 樣式 `.kofi`（在 `assets/style.css`，取代原本的 `.bmc`）：背景 `#794bc4`、文字 `#fff`（與 widget 按鈕同色）。
+- Buy Me a Coffee 全站移除：`index.html`、`privacy.html`、`assets/` 底下的檔案與 `README.md` 都不得再出現 `buymeacoffee`／`bmc-link`／`.bmc`；§6 的外部連結白名單也移除 Buy Me a Coffee 的主機。
+
+### 4.2 Ko-fi floating-chat widget（只放在 `index.html`）
+使用者 2026-12-06 指定採用 Ko-fi 官方 floating-chat widget。只放在 `index.html`；`privacy.html` 不放（保持零第三方內容、CSP 不放寬，見 §5、§6）。
+
+- **載入**：`index.html` 的 `<head>` 內、CSP meta 之後放一個 `<script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>`——不得有 `type`、`async`、`defer`、`integrity`、`crossorigin` 或其他任何屬性，也不得有內文。它是會阻擋解析的傳統 script，一定在 `type="module"` 的 `assets/main.js`（延後到解析完才執行）之前跑完，所以 `draw()` 執行時 `window.kofiWidgetOverlay` 已存在。外部網址的單一來源是 `test/page-rules.js` 的 `KOFI_SCRIPT_SRC`。
+- **初始化**：CSP 禁止內嵌 script，`draw()` 呼叫放在 `assets/kofi.js`：
+  - `export const KOFI_ACCOUNT = 'davidting'`
+  - `export const KOFI_OPTIONS`：凍結的物件，內容恰為 `type: 'floating-chat'`、`'floating-chat.donateButton.text': 'Support me'`、`'floating-chat.donateButton.background-color': '#794bc4'`、`'floating-chat.donateButton.text-color': '#fff'`（以上四項逐字照使用者提供的程式碼）、`'floating-chat.stylesheets': '[]'`（本站加的：不載入 widget 預設的 Google Fonts 樣式表，少一個第三方；widget 字型改用系統字型）。
+  - `export function drawKofi(win)`：若 `win.kofiWidgetOverlay.draw` 是函式，呼叫一次 `draw(KOFI_ACCOUNT, <KOFI_OPTIONS 的未凍結淺拷貝>)` 並回傳 `true`（widget 會改寫傳入的設定物件，所以不能傳凍結的原物件）；`win` 不是物件、沒有 `kofiWidgetOverlay`、`draw` 不是函式、存取或呼叫時丟例外，一律回傳 `false`，不得拋出例外（widget 壞掉不能影響語言切換與頁面其他部分）。
+  - `assets/main.js` 依序呼叫 `init(window)`、`drawKofi(window)`；`privacy.html` 沒載入 widget script，`drawKofi` 回傳 `false`、什麼都不做。
+- widget 按鈕文字 `Support me` 是第三方 UI，不跟著語言切換（已知限制）。
+
+### 4.3 README 要寫的事
+- Ko-fi：連結是 `a#kofi-link`、帳號單一來源是 `assets/kofi.js` 的 `KOFI_ACCOUNT`；換帳號時兩處一起改（測試比對兩者一致）；widget 設定在 `KOFI_OPTIONS`；要再放寬 CSP 時先改本文件 §6。
+- 隱私權政策同步規則（§5）。
+- `TODO_FILL:` 待填清單：需要使用者之後決定或填寫、本 repo 無法完成的事項，每項一行以 `TODO_FILL:` 開頭（README 以外的檔案不放 `TODO_FILL:`）。
 
 ## 5. `privacy.html` 內容
 - 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-02 版。`privacy.html` 逐節照抄成中英成對的元素（標題、段落、清單、表格各自成對），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
 - `<title>`：`隱私權政策 Privacy Policy – Pixel Cat 像素貓`。頁首有回首頁連結（`index.html`，「← 回首頁」／「← Home」）與切換鈕。
 - 正本裡給維護者看的 HTML 註解不抄進頁面。
+- **網站說明**（2026-12-06 新增，不是政策正本的一部分）：`<main>` 內、兩個 `<article>` 之前放 `<aside id="site-notice">`，內含一對中英 `p`，各自有一個連到 `index.html#privacy` 的連結（連結文字中文「首頁的「隱私」一節」、英文「the Privacy section of the home page」）。文案：
+  - 中文：`這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。`
+  - English：`This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.`
+  - 這段說明網站，不改動政策正本的任何事實，所以不必回寫正本；正本是否也要提到網站，由使用者決定（README `TODO_FILL:`）。本 repo 取不到正本，不得宣稱已同步。
 
 ## 6. 安全規則（ASVS 5.0 L2 V3 Web Frontend Security；GitHub Pages 不能設回應標頭，所以用 meta）
 
+頁面分兩種：**widget 頁**（`test/page-rules.js` 的 `KOFI_PAGES`，目前只有 `index.html`）與**一般頁**（其他，目前是 `privacy.html`）。檢查器以 `checkPage(html, { exists, kofi })` 區分，`kofi` 省略時當 `false`（一般頁，最嚴格），給了但不是布林值就丟 `TypeError`。
+
 每個頁面都必須：
-1. `<head>` 內有 `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">`，放在任何 `<script>`、`<link>` 之前。內容的單一來源是 `test/page-rules.js` 的 `CSP` 常數，頁面上的字串必須與它完全相同。
+1. `<head>` 內有 CSP meta，放在任何 `<script>`、`<link>` 之前，字串必須與單一來源（`test/page-rules.js`）完全相同；不相同就是 `CSP_MISSING`：
+   - 一般頁：`CSP` 常數＝`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
+   - widget 頁：`CSP_KOFI` 常數＝`default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
 2. 有 `<meta name="referrer" content="no-referrer">`。
-3. 沒有內嵌程式或樣式：`<script>` 一律 `type="module"` 且 `src` 是 `assets/` 底下存在的 `.js`；沒有 `<style>` 元素、`style` 屬性、任何 `on*` 事件屬性。
-4. 沒有 `<iframe>`、`<frame>`、`<object>`、`<embed>`、`<form>`、`<base>`；沒有 `target`、`srcdoc` 屬性。
+3. 沒有內嵌程式或樣式：`<script>` 一律 `type="module"` 且 `src` 是 `assets/` 底下存在的 `.js`；唯一例外是 widget 頁上**恰好一個**只有 `src="<KOFI_SCRIPT_SRC>"`、沒有其他屬性的 Ko-fi script（§4.2）。一般頁出現 Ko-fi script、或 Ko-fi script 帶其他屬性／網址不完全相同，都是 `SCRIPT_BAD`；widget 頁上合格的 Ko-fi script 不是恰好一個就是 `KOFI_SCRIPT`。任何 `<script>` 有內文都是 `SCRIPT_INLINE`。頁面原始碼沒有 `<style>` 元素、`style` 屬性、任何 `on*` 事件屬性（widget 執行時自己插入的不算頁面原始碼，由 CSP 管）。
+4. 頁面原始碼沒有 `<iframe>`、`<frame>`、`<object>`、`<embed>`、`<form>`、`<base>`；沒有 `target`、`srcdoc` 屬性。（widget 執行時建立的 iframe 由 CSP 的 `frame-src` 管。）
 5. 資源（`<link href>`、`<img src>`）一律是 repo 內存在的相對路徑；不得有 scheme、`//`、開頭 `/`、`..`、反斜線。
-6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機在白名單（`github.com`、`www.buymeacoffee.com`、`buymeacoffee.com`）、沒有帳密與連接埠的外部網址。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
+6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機完全等於白名單（`github.com`、`ko-fi.com`）、沒有帳密與連接埠的外部網址。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
 7. 每個 `<img>` 有非空的 `alt`。
 
-已知限制：meta CSP 無法設定 `frame-ancestors`，GitHub Pages 也不能加 `X-Frame-Options`；頁面沒有任何會改變狀態的操作，被嵌入框架的風險可接受。
+**`CSP_KOFI` 每一項的依據**（2026-12-06 13:05 UTC 下載並閱讀 `overlay-widget.js`：22,582 bytes、`last-modified: Wed, 04 Feb 2026 11:01:39 GMT`、`content-md5: HHgcDi9CF7EIl6lNlEmt1g==`；以及它載入的 `floating-chat-main.css`、`floating-chat-wrapper.css`，兩者都沒有 `@import` 與 `url(`。2026-12-06 查 Ko-fi 官方網站與說明中心：沒有找到官方的 CSP 需求說明，也沒有可加 SRI 的版本化 widget 網址，所以下表以讀程式碼為準）：
+
+| 指令 | 來源 | 為什麼需要 |
+|---|---|---|
+| `script-src` | `https://storage.ko-fi.com/cdn/scripts/overlay-widget.js`（精確路徑，不是整個主機） | widget 本體；它不再載入其他 script、不用 `fetch`／`XMLHttpRequest` |
+| `style-src` | `https://storage.ko-fi.com/cdn/` | widget 以 `<link>` 載入 `cdn/scripts/floating-chat-wrapper.css`（主頁）與 `floating-chat-main.css`（按鈕 iframe） |
+| `style-src` | `'unsafe-inline'` | widget 用 `innerHTML` 插入帶 `style` 屬性的元素，並以 `document.write` 寫入沒有 `src` 的 `about:blank` iframe（會繼承本頁 CSP）其中含 `<style>` 元素與 `style` 屬性；內容含執行期設定值，無法用固定雜湊。只放寬樣式、只在 widget 頁；script 仍不允許 inline |
+| `img-src` | `https://storage.ko-fi.com/cdn/` | 按鈕圖示 `cdn/logomarkLogo.png`（在繼承本頁 CSP 的 iframe 裡） |
+| `frame-src` | `https://ko-fi.com` | 贊助視窗 iframe：`https://ko-fi.com/<帳號>/?hidefeed=true&widget=true&embed=true`；之後在 Ko-fi 內換頁仍是同主機 |
+| 不加 | `fonts.googleapis.com`、`fonts.gstatic.com` | 用 `KOFI_OPTIONS` 的 `'floating-chat.stylesheets': '[]'` 關掉 widget 預設的 Google Fonts |
+
+已知限制與接受的風險：
+- meta CSP 無法設定 `frame-ancestors`，GitHub Pages 也不能加 `X-Frame-Options`；頁面沒有任何會改變狀態的操作，被嵌入框架的風險可接受。
+- **Ko-fi script 沒有 SRI**（ASVS 5.0 V3.6.1 要求外部資源不能用 SRI 時要記錄安全決定，這裡就是該紀錄）：Ko-fi 只提供這個沒有版本號、會被原地更新的網址（`last-modified` 會變），加 `integrity` 會在 Ko-fi 更新時讓 widget 直接失效。接受的代價：Ko-fi（或其 CDN）若被入侵，惡意程式會以 `index.html` 的來源（`https://hhh25533.github.io`，與這個 GitHub 帳號的其他 Pages 共用，含 `localStorage`）執行。本站沒有登入、表單或機密，`localStorage` 只有語言偏好；`privacy.html` 不載入 widget。
+- widget 的實際顯示與贊助流程只能在瀏覽器實測（CSP 是否擋到 widget 不會讓測試變紅）；Ko-fi 更新 script 後若需要新來源，先改本節再改常數。
+
+（§6 的 `CSP` 與 `CSP_KOFI` 字串只在這裡與 `test/page-rules.js` 出現；改其中一處就要改另一處，檢查器測試會逐字比對。）
 
 ## 7. 驗收標準
 
@@ -102,12 +147,15 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | AC-S1 | 初始語言依 §3.2 優先順序決定；不合法的值一律略過。 |
 | AC-S2 | 按切換鈕會在中英之間切換，`<html lang>`、`data-lang`、按鈕文字同步更新，並寫入 `localStorage`。 |
 | AC-S3 | `localStorage`／`location` 丟例外時頁面仍以合法語言顯示，不拋出例外。 |
-| AC-S4 | 兩個頁面都符合 §6 全部規則（檢查器對頁面回傳空清單）。 |
-| AC-S5 | 檢查器對違反 §6 每一條的範例 HTML 都回報對應的違規代碼（檢查器本身有效）。 |
+| AC-S4 | 兩個頁面都符合 §6 全部規則（檢查器對頁面回傳空清單；`KOFI_PAGES` 裡的頁面以 `kofi: true` 檢查，其他以 `kofi: false`）。 |
+| AC-S5 | 檢查器對違反 §6 每一條的範例 HTML 都回報對應的違規代碼（檢查器本身有效），含：widget 頁用了 `CSP`、一般頁用了 `CSP_KOFI` → `CSP_MISSING`；一般頁出現 Ko-fi script、Ko-fi script 帶任何其他屬性或網址不同 → `SCRIPT_BAD`；widget 頁合格的 Ko-fi script 為 0 個或 2 個以上 → `KOFI_SCRIPT`；`kofi` 不是布林值 → `TypeError`；`CSP`、`CSP_KOFI`、`KOFI_SCRIPT_SRC`、`KOFI_PAGES`、`EXTERNAL_HOSTS` 與 §6 逐字相同。 |
 | AC-S6 | 兩個頁面的中文元素與英文元素數量相同且都大於 0，`lang` 屬性與 class 一致；`style.css` 有 §3.1 的兩條隱藏規則。 |
-| AC-S7 | `index.html` 含 §4 全部文案；全站只有一個 `buymeacoffee.com` 連結，且是 `a#bmc-link`。 |
-| AC-S8 | `privacy.html` 含正本的關鍵事實（§5），沒有 TODO。 |
+| AC-S7 | `index.html` 含 §4 全部文案；兩個頁面合計只有一個主機為 `ko-fi.com` 的 `<a>`，且是 `a#kofi-link`（class 含 `kofi`），`href` 等於 `https://ko-fi.com/` ＋ `KOFI_ACCOUNT`；兩個頁面、`assets/*.js`、`assets/style.css`、`README.md` 都不含 `buymeacoffee` 與 `bmc-link`。 |
+| AC-S8 | `privacy.html` 含正本的關鍵事實與 §5 的網站說明（`aside#site-notice`，在 `article` 之外，連到 `index.html#privacy`），沒有 TODO，沒有 Ko-fi script。 |
 | AC-S9 | repo 沒有依賴（`package.json` 沒有 `dependencies`／`devDependencies`），沒有 lockfile。 |
+| AC-S10 | `drawKofi` 依 §4.2：`draw` 可用時恰好呼叫一次，參數是 `KOFI_ACCOUNT` 與一個等於 `KOFI_OPTIONS`、但不是同一個物件也沒有凍結的拷貝，回傳 `true`；`KOFI_OPTIONS` 恰為 §4.2 的五個鍵值且已凍結；`win` 不合法、沒有 widget、`draw` 不是函式、存取或呼叫丟例外時回傳 `false` 且不拋出。 |
+| AC-S11 | `index.html` 恰好有一個 §4.2 的 Ko-fi script 與一個 `assets/main.js` module script；`privacy.html` 沒有 Ko-fi script；`assets/main.js` 先 `init(window)` 再 `drawKofi(window)`。 |
+| AC-S12 | `README.md` 依 §4.3 說明 Ko-fi 連結、`KOFI_ACCOUNT`、`KOFI_OPTIONS`、隱私權政策同步，並有至少一行 `TODO_FILL:`；`index.html`、`privacy.html`、`assets/` 不含 `TODO_FILL`。 |
 
 ## 8. 測試
 - `bun test`（Bun 1.4 內建的 `bun:test` 與 `HTMLRewriter`，不裝任何套件）。

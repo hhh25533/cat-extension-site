@@ -9,7 +9,7 @@ GitHub Pages 靜態網站（純 HTML／CSS／原生 JS ES module），從 repo �
 - `assets/*.png`（二進位圖示）
 
 ## 本機啟動
-- `python3 -m http.server 8000`，開 `http://localhost:8000/`。滲透測試面只有：頁面的 CSP／外部連結／內嵌內容、`lang.js` 對 `location.search` 與 `localStorage` 的處理（DOM XSS、不合法值）。
+- `python3 -m http.server 8000`，開 `http://localhost:8000/`。滲透測試面只有：頁面的 CSP（一般頁 `CSP`、widget 頁 `CSP_KOFI`，SITE-SPEC §6）／外部連結／內嵌內容、`lang.js` 對 `location.search` 與 `localStorage` 的處理（DOM XSS、不合法值）、`kofi.js` 對 `window.kofiWidgetOverlay` 不存在或異常時的 fail-safe（SITE-SPEC §4.2）。Ko-fi 的第三方 script 不在審查範圍（只審本站如何載入與限制它）；不得對 ko-fi.com 送任何攻擊流量。
 - 公開 repo：不得出現原始碼、機密、`.env`。
 
 ## 變異測試
