@@ -9,60 +9,9 @@ import {
   pickInitialLang,
   writeStored,
 } from '../assets/lang.js';
+import { fakeDoc, fakeStorage, fakeWin, throwingStorage } from './fake-dom.js';
 
 const STORAGE_KEY = 'pixelcat-site-lang';
-
-function fakeEl(attrs = {}) {
-  const listeners = {};
-  return {
-    attrs,
-    textContent: '',
-    listeners,
-    setAttribute(k, v) { attrs[k] = String(v); },
-    getAttribute(k) { return k in attrs ? attrs[k] : null; },
-    removeAttribute(k) { delete attrs[k]; },
-    hasAttribute(k) { return k in attrs; },
-    addEventListener(t, f) { (listeners[t] ||= []).push(f); },
-    click() { (listeners.click || []).forEach((f) => f()); },
-  };
-}
-
-function fakeDoc({ withButton }) {
-  const button = withButton ? fakeEl({ hidden: '' }) : null;
-  return {
-    documentElement: fakeEl(),
-    button,
-    getElementById(id) { return id === 'lang-toggle' && button ? button : null; },
-  };
-}
-
-function fakeStorage(initial = {}) {
-  const map = new Map(Object.entries(initial));
-  return {
-    map,
-    getItem(k) { return map.has(k) ? map.get(k) : null; },
-    setItem(k, v) { map.set(k, String(v)); },
-  };
-}
-
-const throwingStorage = {
-  getItem() { throw new Error('denied'); },
-  setItem() { throw new Error('denied'); },
-};
-
-function fakeWin({
-  search = '',
-  storage = fakeStorage(),
-  languages,
-  doc = fakeDoc({ withButton: true }),
-} = {}) {
-  return {
-    location: { search },
-    localStorage: storage,
-    navigator: languages === undefined ? undefined : { languages },
-    document: doc,
-  };
-}
 
 describe('AC-S1 初始語言優先順序與白名單', () => {
   test('T1 normalizeLang：合法值 zh-Hant、en 回原值', () => {
