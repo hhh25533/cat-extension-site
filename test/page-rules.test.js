@@ -1,5 +1,9 @@
 import { describe, test, expect } from 'bun:test';
-import { checkPage, CODES } from './page-rules.js';
+import { checkPage, CODES, CSP } from './page-rules.js';
+// 新增的常數用命名空間讀取：尚未匯出時得到 undefined（個別測試紅），而不是整檔連結失敗
+import * as pageRules from './page-rules.js';
+
+const { CSP_KOFI, KOFI_PAGES, KOFI_SCRIPT_SRC, EXTERNAL_HOSTS } = pageRules;
 
 const VALID = await Bun.file(new URL('./fixtures/valid.html', import.meta.url)).text();
 const exists = (p) => ['assets/main.js', 'assets/style.css', 'assets/icon-32.png'].includes(p);
@@ -12,8 +16,8 @@ const SCRIPT_MAIN = '<script type="module" src="assets/main.js"></script>';
 const BODY_END = '</body>';
 
 // 依序做字串替換；每一步都必須真的替換到東西，否則測試本身失效
-function mutate(...pairs) {
-  let html = VALID;
+function mutateFrom(base, ...pairs) {
+  let html = base;
   for (const [from, to] of pairs) {
     const next = html.replace(from, to);
     if (next === html) throw new Error(`替換沒有發生：${JSON.stringify(from)}`);
@@ -22,10 +26,21 @@ function mutate(...pairs) {
   return html;
 }
 
+function mutate(...pairs) {
+  return mutateFrom(VALID, ...pairs);
+}
+
+// Ko-fi widget 頁：把一般頁的 CSP 換成 CSP_KOFI，並在 </head> 前加上合格的 Ko-fi script
+const KOFI_SCRIPT = '<script src="' + KOFI_SCRIPT_SRC + '"></script>';
+const CSP_KOFI_META = CSP_META.replace(CSP, CSP_KOFI);
+if (CSP_KOFI_META === CSP_META) throw new Error('CSP_KOFI_META 替換沒有發生');
+const KOFI_VALID = mutate([CSP_META, CSP_KOFI_META], [SCRIPT_MAIN, SCRIPT_MAIN + '\n' + KOFI_SCRIPT]); // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag -- 誤報：測試用的 HTML 片段，CSP_KOFI_META 與 KOFI_SCRIPT 都由 page-rules.js 的常數組成，沒有外部輸入
+const checkKofi = (html, ex = exists) => checkPage(html, { exists: ex, kofi: true });
+
 const TABLE_CODES = [
   'CSP_MISSING', 'CSP_ORDER', 'REFERRER_MISSING', 'SCRIPT_INLINE', 'SCRIPT_BAD',
   'FORBIDDEN_ELEMENT', 'FORBIDDEN_ATTR', 'RESOURCE_BAD', 'LINK_BAD', 'ANCHOR_MISSING',
-  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING',
+  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING', 'KOFI_SCRIPT',
 ];
 
 describe('page-rules: 合規範例（AC-S5 檢查器本身）', () => {
@@ -170,6 +185,12 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
     './privacy.html',
     'privacy.html?lang=fr',
     ' https://github.com/',
+    'https://www.ko-fi.com/davidting',
+    'https://storage.ko-fi.com/x',
+    'http://ko-fi.com/davidting',
+    'https://ko-fi.com:8443/davidting',
+    'https://user@ko-fi.com/davidting',
+    'https://ko-fi.com.evil.example/',
   ];
   for (const href of UNSAFE_LINK_HREFS) {
     test(`R14 <a href=${JSON.stringify(href)}> → LINK_BAD`, async () => {
@@ -183,6 +204,7 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
     'https://buymeacoffee.com/',
     'privacy.html?lang=zh-Hant#top',
     'index.html#x',
+    'https://ko-fi.com/davidting',
   ];
   for (const href of ALLOWED_LINK_HREFS) {
     test(`R15 <a href=${JSON.stringify(href)}> 合規 → []`, async () => {
@@ -258,13 +280,106 @@ describe('page-rules: 檢查器 fail-closed 與代碼表', () => {
     await expect(checkPage(VALID, {})).rejects.toThrow(TypeError);
   });
 
-  test('R23 CODES 長度 15 且與 4.2 表的代碼完全相同', () => {
-    expect(CODES).toHaveLength(15);
+  test('R23 CODES 長度 16 且與 4.2 表的代碼完全相同', () => {
+    expect(CODES).toHaveLength(16);
     expect([...CODES].sort()).toEqual([...TABLE_CODES].sort());
   });
 
   test('R24 R2 與 R4 同時套用 → 排序去重後恰為 CSP_MISSING、REFERRER_MISSING', async () => {
     const html = mutate([CSP_META + '\n', ''], [REFERRER_META + '\n', '']);
     expect(await check(html)).toEqual(['CSP_MISSING', 'REFERRER_MISSING']);
+  });
+});
+
+describe('page-rules: Ko-fi widget 頁（SITE-SPEC §6 第 1、3 條）', () => {
+  test('K0 widget 頁合規範例（KOFI_VALID）回傳空清單', async () => {
+    expect(await checkKofi(KOFI_VALID)).toEqual([]);
+  });
+
+  test('K1 widget 頁 HTML 用一般頁檢查 → CSP_MISSING 與 SCRIPT_BAD', async () => {
+    const codes = await check(KOFI_VALID);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('SCRIPT_BAD');
+  });
+
+  test('K2 一般頁 HTML 用 widget 頁檢查 → CSP_MISSING 與 KOFI_SCRIPT', async () => {
+    const codes = await checkKofi(VALID);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('KOFI_SCRIPT');
+  });
+
+  test('K3 widget 頁沒有 Ko-fi script → 恰為 KOFI_SCRIPT', async () => {
+    const html = mutateFrom(KOFI_VALID, ['\n' + KOFI_SCRIPT, '']);
+    expect(await checkKofi(html)).toEqual(['KOFI_SCRIPT']);
+  });
+
+  test('K4 widget 頁有兩個 Ko-fi script 相連 → 恰為 KOFI_SCRIPT', async () => {
+    const html = mutateFrom(KOFI_VALID, [KOFI_SCRIPT, KOFI_SCRIPT + KOFI_SCRIPT]);
+    expect(await checkKofi(html)).toEqual(['KOFI_SCRIPT']);
+  });
+
+  const KOFI_EXTRA_ATTRS = [
+    'async',
+    'defer',
+    'type="text/javascript"',
+    'type="module"',
+    'integrity="sha384-x"',
+    'crossorigin="anonymous"',
+  ];
+  for (const attr of KOFI_EXTRA_ATTRS) {
+    test(`K5 Ko-fi script 多了 ${attr} → SCRIPT_BAD 與 KOFI_SCRIPT`, async () => {
+      const html = mutateFrom(KOFI_VALID, [KOFI_SCRIPT, KOFI_SCRIPT.replace('src=', `${attr} src=`)]);
+      const codes = await checkKofi(html);
+      expect(codes).toContain('SCRIPT_BAD');
+      expect(codes).toContain('KOFI_SCRIPT');
+    });
+  }
+
+  const KOFI_BAD_SRCS = [
+    'http://storage.ko-fi.com/cdn/scripts/overlay-widget.js',
+    'https://storage.ko-fi.com/cdn/scripts/other.js',
+    'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js?v=1',
+    'https://evil.example/cdn/scripts/overlay-widget.js',
+    'HTTPS://STORAGE.KO-FI.COM/cdn/scripts/overlay-widget.js',
+  ];
+  for (const src of KOFI_BAD_SRCS) {
+    test(`K6 Ko-fi script 的 src=${JSON.stringify(src)} → SCRIPT_BAD 與 KOFI_SCRIPT`, async () => {
+      const html = mutateFrom(KOFI_VALID, [KOFI_SCRIPT, KOFI_SCRIPT.replace(KOFI_SCRIPT_SRC, src)]);
+      const codes = await checkKofi(html);
+      expect(codes).toContain('SCRIPT_BAD');
+      expect(codes).toContain('KOFI_SCRIPT');
+    });
+  }
+
+  test('K7 Ko-fi script 有內文 → SCRIPT_INLINE', async () => {
+    const html = mutateFrom(KOFI_VALID, [KOFI_SCRIPT, KOFI_SCRIPT.replace('</script>', 'x()</script>')]);
+    expect(await checkKofi(html)).toContain('SCRIPT_INLINE');
+  });
+
+  test('K8 Ko-fi script 移到 CSP meta 之前 → CSP_ORDER，且不是 CSP_MISSING', async () => {
+    const html = mutateFrom(KOFI_VALID, ['\n' + KOFI_SCRIPT, ''], [CSP_KOFI_META, KOFI_SCRIPT + '\n' + CSP_KOFI_META]);
+    const codes = await checkKofi(html);
+    expect(codes).toContain('CSP_ORDER');
+    expect(codes).not.toContain('CSP_MISSING');
+  });
+
+  for (const kofi of ['true', 1, null]) {
+    test(`K9 kofi=${JSON.stringify(kofi)} 不是布林值 → reject TypeError`, async () => {
+      await expect(checkPage(KOFI_VALID, { exists, kofi })).rejects.toThrow(TypeError);
+    });
+  }
+
+  test('K10 kofi 省略或為 false 時，一般頁 VALID 都回傳 []', async () => {
+    expect(await checkPage(VALID, { exists, kofi: false })).toEqual([]);
+    expect(await checkPage(VALID, { exists })).toEqual([]);
+  });
+
+  test('K11 常數：CSP 與 CSP_KOFI 逐字等於 §6；KOFI_SCRIPT_SRC 等於 §4 網址；KOFI_PAGES 凍結為 ["index.html"]；EXTERNAL_HOSTS 為本階段值', () => {
+    expect(CSP).toBe("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests");
+    expect(CSP_KOFI).toBe("default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests");
+    expect(KOFI_SCRIPT_SRC).toBe('https://storage.ko-fi.com/cdn/scripts/overlay-widget.js');
+    expect(KOFI_PAGES).toEqual(['index.html']);
+    expect(Object.isFrozen(KOFI_PAGES)).toBe(true);
+    expect(EXTERNAL_HOSTS).toEqual(['github.com', 'www.buymeacoffee.com', 'buymeacoffee.com', 'ko-fi.com']);
   });
 });

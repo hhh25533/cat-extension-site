@@ -1,13 +1,16 @@
-// 頁面靜態安全規則檢查器：SITE-SPEC §6（安全規則）與 §3.1（雙語標記）的機器檢查。
+// 頁面靜態安全規則檢查器：SITE-SPEC §6（安全規則，一般頁與 widget 頁兩種模式）與 §3.1（雙語標記）的機器檢查。
 // 只做純檢查：不讀檔，檔案存在與否只透過注入的 exists。
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests";
-export const EXTERNAL_HOSTS = Object.freeze(['github.com', 'www.buymeacoffee.com', 'buymeacoffee.com']);
+export const CSP_KOFI = "default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests";
+export const KOFI_SCRIPT_SRC = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
+export const KOFI_PAGES = Object.freeze(['index.html']);
+export const EXTERNAL_HOSTS = Object.freeze(['github.com', 'www.buymeacoffee.com', 'buymeacoffee.com', 'ko-fi.com']);
 export const PAGES = Object.freeze(['index.html', 'privacy.html']);
 export const CODES = Object.freeze([
   'CSP_MISSING', 'CSP_ORDER', 'REFERRER_MISSING', 'SCRIPT_INLINE', 'SCRIPT_BAD',
   'FORBIDDEN_ELEMENT', 'FORBIDDEN_ATTR', 'RESOURCE_BAD', 'LINK_BAD', 'ANCHOR_MISSING',
-  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING',
+  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING', 'KOFI_SCRIPT',
 ]);
 
 const SCRIPT_SRC = /^assets\/[a-z0-9-]+\.js$/;
@@ -42,7 +45,7 @@ function classesOf(attrs) {
 }
 
 function recordMeta(attrs, state) {
-  if (lower(attrs.get('http-equiv')) === 'content-security-policy' && attrs.get('content') === CSP) {
+  if (lower(attrs.get('http-equiv')) === 'content-security-policy' && attrs.get('content') === (state.kofi ? CSP_KOFI : CSP)) {
     state.cspSeen = true;
   }
   if (lower(attrs.get('name')) === 'referrer' && attrs.get('content') === 'no-referrer') {
@@ -96,7 +99,16 @@ function checkForbiddenAttr(attrs, state) {
   }
 }
 
+// widget 頁的合格 Ko-fi script：只有 src 一個屬性，且網址與 KOFI_SCRIPT_SRC 完全相同
+function isKofiScript(attrs) {
+  return attrs.size === 1 && attrs.get('src') === KOFI_SCRIPT_SRC;
+}
+
 function checkScript(attrs, state) {
+  if (state.kofi && isKofiScript(attrs)) {
+    state.kofiScripts++;
+    return;
+  }
   if (!attrs.has('src')) {
     state.codes.add('SCRIPT_INLINE');
     return;
@@ -214,14 +226,18 @@ function finishPage(state) {
   if (state.zhCount === 0 || state.zhCount !== state.enCount) state.codes.add('LANG_PAIR');
   if (!isHtmlLangOk(state.htmlAttrs)) state.codes.add('HTML_LANG');
   if (!isValidToggle(state.toggles)) state.codes.add('TOGGLE_MISSING');
+  if (state.kofi && state.kofiScripts !== 1) state.codes.add('KOFI_SCRIPT');
 }
 
-// fail-closed：參數不合法就丟 TypeError，不回空清單
-export async function checkPage(html, { exists } = {}) {
+// fail-closed：參數不合法就丟 TypeError，不回空清單；kofi 省略時當 false（一般頁，最嚴格）
+export async function checkPage(html, { exists, kofi = false } = {}) {
   if (typeof html !== 'string') throw new TypeError('checkPage: html 必須是字串');
   if (typeof exists !== 'function') throw new TypeError('checkPage: exists 必須是函式');
+  if (typeof kofi !== 'boolean') throw new TypeError('checkPage: kofi 必須是布林值');
   const state = {
     exists,
+    kofi,
+    kofiScripts: 0,
     codes: new Set(),
     cspSeen: false,
     scriptOrLinkBeforeCsp: false,
