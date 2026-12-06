@@ -118,13 +118,13 @@ a {
   outline-offset: 3px;
 }
 
-/* Buy Me a Coffee 按鈕（全站唯一的 BMC 連結，見 SITE-SPEC §4.1） */
-.bmc {
+/* Ko-fi 按鈕（全站唯一的 Ko-fi 連結，見 SITE-SPEC §4.1） */
+.kofi {
   display: inline-block;
   padding: 0.6rem 1.25rem;
   border-radius: 0.5rem;
-  background: #ffdd00;
-  color: #1a1a1a;
+  background: #794bc4;
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
 }

@@ -2,13 +2,14 @@
 <html lang="zh-Hant" data-lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pixel Cat 像素貓</title>
   <meta name="description" content="Pixel Cat：一隻住在網頁上的像素貓 Chrome 擴充功能。A pixel-art cat that lives on your web pages.">
   <link rel="icon" href="assets/icon-32.png">
   <link rel="stylesheet" href="assets/style.css">
+  <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
   <script type="module" src="assets/main.js"></script>
 </head>
 <body>
@@ -48,6 +49,8 @@
     <section id="privacy">
       <h2 class="l-zh" lang="zh-Hant">隱私</h2>
       <h2 class="l-en" lang="en">Privacy</h2>
+      <h3 class="l-zh" lang="zh-Hant">擴充功能</h3>
+      <h3 class="l-en" lang="en">The extension</h3>
       <ul class="l-zh" lang="zh-Hant">
         <li>不發出任何網路請求；沒有分析、廣告或帳號。</li>
         <li>設定只存在你的裝置上。</li>
@@ -60,6 +63,10 @@
         <li>Reads only performance counters and an element count from pages – never page text, forms or cookies.</li>
         <li>Asks for only three permissions: storage, alarms, notifications.</li>
       </ul>
+      <h3 class="l-zh" lang="zh-Hant">本網站</h3>
+      <h3 class="l-en" lang="en">This website</h3>
+      <p class="l-zh" lang="zh-Hant">這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。擴充功能本身不會連到 Ko-fi 或任何其他網站。</p>
+      <p class="l-en" lang="en">This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The extension itself never connects to Ko-fi or any other site.</p>
       <p><a href="privacy.html"><span class="l-zh" lang="zh-Hant">閱讀完整的隱私權政策</span><span class="l-en" lang="en">Read the full privacy policy</span></a></p>
     </section>
     <section id="language">
@@ -71,9 +78,9 @@
     <section id="support">
       <h2 class="l-zh" lang="zh-Hant">支持作者</h2>
       <h2 class="l-en" lang="en">Support</h2>
-      <p class="l-zh" lang="zh-Hant">喜歡這隻貓的話，可以請我喝杯咖啡。</p>
-      <p class="l-en" lang="en">If you enjoy the cat, you can buy me a coffee.</p>
-      <p><a id="bmc-link" class="bmc" href="https://www.buymeacoffee.com/"><span class="l-zh" lang="zh-Hant">請我喝杯咖啡</span><span class="l-en" lang="en">Buy Me a Coffee</span></a></p>
+      <p class="l-zh" lang="zh-Hant">喜歡這隻貓的話，可以在 Ko-fi 請我喝杯咖啡。</p>
+      <p class="l-en" lang="en">If you enjoy the cat, you can buy me a coffee on Ko-fi.</p>
+      <p><a id="kofi-link" class="kofi" href="https://ko-fi.com/davidting"><span class="l-zh" lang="zh-Hant">在 Ko-fi 支持我</span><span class="l-en" lang="en">Support me on Ko-fi</span></a></p>
     </section>
   </main>
   <footer>
