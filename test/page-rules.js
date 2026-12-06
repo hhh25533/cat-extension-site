@@ -17,6 +17,8 @@ export const CODES = Object.freeze([
 const SCRIPT_SRC = /^assets\/[a-z0-9-]+\.js$/;
 const SAFE_PATH = /^[A-Za-z0-9_-][A-Za-z0-9_.\/-]*$/;
 const FORBIDDEN_TAGS = new Set(['style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'form', 'base', 'applet', 'portal']);
+// 出現在 <head> 內的合法元素；遇到集合以外的元素（含 <body>）就代表 body 已開始
+const HEAD_CONTENT_TAGS = new Set(['html', 'head', 'title', 'meta', 'link', 'script', 'style', 'base', 'noscript', 'template']);
 const FORBIDDEN_ATTRS = new Set(['style', 'target', 'srcdoc', 'srcset', 'formaction']);
 const LANG_ZH = 'zh-Hant';
 const LANG_EN = 'en';
@@ -57,6 +59,7 @@ function recordMeta(attrs, state) {
     && attrs.get('content') === (state.kofi ? CSP_KOFI : CSP)
     && state.headDepth > 0
     && state.templateDepth === 0
+    && !state.bodyStarted
   ) {
     state.cspSeen = true;
   }
@@ -158,11 +161,11 @@ function checkImgAlt(attrs, state) {
   if (alt === undefined || alt.trim() === '') state.codes.add('IMG_ALT');
 }
 
-// 原始字串的 authority（// 之後到第一個 / ? # 之前）不得含 ':'；URL.port 會把 :443 正規化成空字串，所以必須看原始字串。找不到 // 時 fail-closed
+// 原始字串的 authority（scheme 之後、略過所有開頭斜線，到第一個 / ? # 之前）不得含 ':'；URL.port 會把 :443 正規化成空字串，所以必須看原始字串。
+// WHATWG 對 special scheme 會忽略 // 之後多出的斜線，所以不能只取第一個 // 之後的部分
 function isRawAuthorityPlain(href) {
-  const start = href.indexOf('//');
-  if (start === -1) return false;
-  return !href.slice(start + 2).split(/[\/?#]/, 1)[0].includes(':');
+  const rest = href.slice(href.indexOf(':') + 1).replace(/^\/+/, '');
+  return !rest.split(/[\/?#]/, 1)[0].includes(':');
 }
 
 // 外部網址：https、白名單主機、無帳密、無連接埠；new URL 失敗（相對路徑）即不允許
@@ -231,6 +234,7 @@ function isValidToggle(toggles) {
 function inspectElement(el, state) {
   const tag = el.tagName;
   const { attrs, hasDuplicate } = attributesOf(el);
+  if (!HEAD_CONTENT_TAGS.has(tag)) state.bodyStarted = true;
   if (hasDuplicate) state.codes.add('DUP_ATTR');
   recordFacts(tag, attrs, state);
   checkElement(tag, attrs, state);
@@ -273,6 +277,7 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     referrerSeen: false,
     headDepth: 0,
     templateDepth: 0,
+    bodyStarted: false,
     ids: new Set(),
     anchorTargets: [],
     zhCount: 0,

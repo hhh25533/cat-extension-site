@@ -430,6 +430,17 @@ describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2�
     expect(await check(VALID)).toEqual([]);
   });
 
+  // 缺 </head> 時 headDepth 不會歸零；<body> 之後的 CSP meta 仍不得算數（bodyStarted 防線）
+  test('H3d 缺 </head>、CSP meta 在 <body> 內 → CSP_MISSING', async () => {
+    const html = mutate(['</head>', ''], [CSP_META + '\n', ''], ['<body>', '<body>\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  test('H3e 只刪掉 </head>、CSP 仍在原位 → []（防退化）', async () => {
+    const html = mutate(['</head>', '']);
+    expect(await check(html)).toEqual([]);
+  });
+
   // 連結與 script 的先後順序（SITE-SPEC §6-1 的 CSP_ORDER）；M3 變異以此測試證明 link 也被計入
   test('H5a <link rel="stylesheet"> 移到 CSP meta 之前 → CSP_ORDER（防退化）', async () => {
     const html = mutate([LINK_STYLE + '\n', ''], [CSP_META, LINK_STYLE + '\n' + CSP_META]);
@@ -470,6 +481,17 @@ describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2�
 
   test('M2b <a href="https://github.com:/x"> 空連接埠 → LINK_BAD', async () => {
     const html = mutate(['<a href="privacy.html">', '<a href="https://github.com:/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  // WHATWG 對 special scheme 會略過 // 之後多出的斜線；原始 authority 必須在略過斜線之後才取
+  test('H5g <a href="https:////github.com:443/">（多斜線）帶連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https:////github.com:443/">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('H5g <a href="https:///github.com:443/">（三斜線）帶連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https:///github.com:443/">']);
     expect(await check(html)).toContain('LINK_BAD');
   });
 });
