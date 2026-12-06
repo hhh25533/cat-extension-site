@@ -140,10 +140,15 @@ describe('頁面集合與 README.md', () => {
     }
   });
 
-  // Y11：§4.1／§4.3，逐一精確比對（Y7 的 toContain 是前綴比對，攔不到 findingfuns 這類回退；L3 round1 F3）
-  test('Y11 README 每個 ko-fi.com 網址都精確等於 https://ko-fi.com/ + KOFI_ACCOUNT', () => {
-    const urls = readRepoFile(README).match(/https?:\/\/ko-fi\.com\/[A-Za-z0-9_-]*/g) ?? [];
-    expect(urls.length).toBeGreaterThanOrEqual(1);
-    expect(urls).toEqual(urls.map(() => 'https://ko-fi.com/' + KOFI_ACCOUNT));
+  // Y11：§4.1／§4.3，逐一精確比對（Y7 的 toContain 是前綴比對，攔不到 findingfuns 這類回退；L3 round1 F3）。
+  // L3 round2：權杖完整擷取＋URL 解析，封住 %編碼、大寫主機、子網域、查詢字串。
+  test('Y11 README 每個 Ko-fi 網址（任何大小寫、子網域、編碼）都精確等於 https://ko-fi.com/ + KOFI_ACCOUNT', () => {
+    const tokens = readRepoFile(README).match(/https?:\/\/[^\s<>()"'`\]]+/gi) ?? [];
+    const kofiUrls = tokens.filter((token) => {
+      const { hostname } = new URL(token);
+      return (hostname === 'ko-fi.com' || hostname.endsWith('.ko-fi.com')) && token !== KOFI_SCRIPT_SRC;
+    });
+    expect(kofiUrls.length).toBeGreaterThanOrEqual(1);
+    expect(kofiUrls).toEqual(kofiUrls.map(() => 'https://ko-fi.com/' + KOFI_ACCOUNT));
   });
 });
