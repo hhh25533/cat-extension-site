@@ -89,7 +89,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 - **初始化**：CSP 禁止內嵌 script，`draw()` 呼叫放在 `assets/kofi.js`：
   - `export const KOFI_ACCOUNT = 'davidting'`
   - `export const KOFI_OPTIONS`：凍結的物件，內容恰為 `type: 'floating-chat'`、`'floating-chat.donateButton.text': 'Support me'`、`'floating-chat.donateButton.background-color': '#794bc4'`、`'floating-chat.donateButton.text-color': '#fff'`（以上四項逐字照使用者提供的程式碼）、`'floating-chat.stylesheets': '[]'`（本站加的：不載入 widget 預設的 Google Fonts 樣式表，少一個第三方；widget 字型改用系統字型）。
-  - `export function drawKofi(win)`：若 `win.kofiWidgetOverlay.draw` 是函式，呼叫一次 `draw(KOFI_ACCOUNT, <KOFI_OPTIONS 的未凍結淺拷貝>)` 並回傳 `true`（widget 會改寫傳入的設定物件，所以不能傳凍結的原物件）；`win` 不是物件、沒有 `kofiWidgetOverlay`、`draw` 不是函式、存取或呼叫時丟例外，一律回傳 `false`，不得拋出例外（widget 壞掉不能影響語言切換與頁面其他部分）。
+  - `export function drawKofi(win)`：若 `win.kofiWidgetOverlay.draw` 是函式，呼叫一次 `draw(KOFI_ACCOUNT, <KOFI_OPTIONS 的未凍結淺拷貝>)` 並回傳 `true`（widget 會改寫傳入的設定物件，所以不能傳凍結的原物件）；`win` 不是一般物件（`typeof win !== 'object'` 或 `null`；函式也不接受）、沒有 `kofiWidgetOverlay`、`draw` 不是函式、存取或呼叫時丟例外，一律回傳 `false`，不得拋出例外（widget 壞掉不能影響語言切換與頁面其他部分）。
   - `assets/main.js` 依序呼叫 `init(window)`、`drawKofi(window)`；`privacy.html` 沒載入 widget script，`drawKofi` 回傳 `false`、什麼都不做。
 - widget 按鈕文字 `Support me` 是第三方 UI，不跟著語言切換（已知限制）。
 
