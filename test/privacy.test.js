@@ -1,4 +1,4 @@
-// privacy.html 與 README.md 的內容與結構測試：SITE-SPEC §4.2、§5、§6，驗收 AC-S4、AC-S6、AC-S8。
+// privacy.html 與 README.md 的內容與結構測試：SITE-SPEC §4.3、§5、§6，驗收 AC-S4、AC-S6、AC-S8。
 
 import { describe, test, expect } from 'bun:test';
 import { existsSync } from 'node:fs';
@@ -10,6 +10,11 @@ const PAGE = 'privacy.html';
 const README = 'README.md';
 const TEXT = JSON.parse(readRepoFile('test/fixtures/privacy-text.json'));
 const ISSUES_URL = 'https://github.com/hhh25533/cat-extension-site/issues';
+// SITE-SPEC §5「網站說明」的中英文案（逐字）
+const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
+const NOTICE_EN = "This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
+// 暫時與 page-rules.js 的 KOFI_SCRIPT_SRC 各寫一份；spec-05 改為 import
+const KOFI_SCRIPT_URL = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
 
 describe('privacy.html（隱私權政策）', () => {
   // Y1：AC-S4、AC-S6，privacy.html 通過檢查器全部規則（含雙語成對、lang 與 class 一致）
@@ -66,6 +71,42 @@ describe('privacy.html（隱私權政策）', () => {
     expect(zh.tables).toBe(1);
     expect(en.tables).toBe(1);
   });
+
+  // Y8：AC-S8，privacy.html 含 §5 網站說明的中英文案
+  test('Y8 pageText 含 NOTICE_ZH 與 NOTICE_EN', async () => {
+    const text = await pageText(readRepoFile(PAGE));
+    expect(text).toContain(NOTICE_ZH);
+    expect(text).toContain(NOTICE_EN);
+  });
+
+  // Y9：AC-S8，aside#site-notice 恰好 1 個、在第一個 article 之前（article 之外）、中英各一段、連結恰 2 個且都指向 index.html#privacy
+  test('Y9 aside#site-notice 恰好 1 個，在 article 之前，內含中英各 1 段，連結都是 index.html#privacy', async () => {
+    const order = [];
+    const hrefs = [];
+    const counts = { zh: 0, en: 0 };
+    const rewriter = new HTMLRewriter()
+      .on('article', { element() { order.push('article'); } })
+      .on('aside#site-notice', { element() { order.push('aside'); } })
+      .on('aside#site-notice p.l-zh', { element() { counts.zh++; } })
+      .on('aside#site-notice p.l-en', { element() { counts.en++; } })
+      .on('aside#site-notice a', { element(el) { hrefs.push(el.getAttribute('href')); } });
+    await rewriter.transform(new Response(readRepoFile(PAGE))).text();
+    expect(order.filter((t) => t === 'aside').length).toBe(1);
+    expect(order.indexOf('aside')).toBeLessThan(order.indexOf('article'));
+    expect(hrefs).toEqual(['index.html#privacy', 'index.html#privacy']);
+    expect(counts).toEqual({ zh: 1, en: 1 });
+  });
+
+  // Y10：AC-S8、AC-S11，privacy.html 沒有 Ko-fi script、原始碼不含 storage.ko-fi.com 與 TODO_FILL（防退化）
+  test('Y10 privacy.html 的所有 script 的 src 都不是 Ko-fi 網址，原始碼不含 storage.ko-fi.com 與 TODO_FILL', async () => {
+    const html = readRepoFile(PAGE);
+    const srcs = [];
+    const rewriter = new HTMLRewriter().on('script', { element(el) { srcs.push(el.getAttribute('src')); } });
+    await rewriter.transform(new Response(html)).text();
+    expect(srcs).not.toContain(KOFI_SCRIPT_URL);
+    expect(html).not.toContain('storage.ko-fi.com');
+    expect(html).not.toContain('TODO_FILL');
+  });
 });
 
 describe('頁面集合與 README.md', () => {
@@ -74,17 +115,28 @@ describe('頁面集合與 README.md', () => {
     for (const page of PAGES) expect(existsSync(join(ROOT, page))).toBe(true);
   });
 
-  // Y7：SITE-SPEC §4.2，README 說明 BMC 替換與隱私同步，且不洩漏私有 repo 網址或本機路徑
-  test('Y7 README.md 含必要說明，且不含私有 repo 網址或本機路徑', () => {
+  // Y7：SITE-SPEC §4.3、§5，README 說明 Ko-fi 與隱私同步、列出 TODO_FILL，且不含 BMC、私有 repo 網址或本機路徑
+  test('Y7 README.md 含 Ko-fi 與隱私同步說明、TODO_FILL 清單，且不含 BMC、私有 repo 網址或本機路徑', () => {
     const readme = readRepoFile(README);
     for (const s of [
-      'bmc-link',
-      'https://www.buymeacoffee.com/<your-username>',
+      'kofi-link',
+      'KOFI_ACCOUNT',
+      'KOFI_OPTIONS',
+      'assets/kofi.js',
+      'https://ko-fi.com/davidting',
+      'aside#site-notice',
+      'TODO_FILL:',
       'bun test',
       'docs/store/PRIVACY-POLICY.md',
       'https://hhh25533.github.io/cat-extension-site/',
     ]) expect(readme).toContain(s);
-    for (const s of ['/Users/', 'hhh25533/cat-extension.git', 'github.com/hhh25533/cat-extension/']) {
+    for (const s of [
+      '/Users/',
+      'hhh25533/cat-extension.git',
+      'github.com/hhh25533/cat-extension/',
+      'buymeacoffee',
+      'bmc-link',
+    ]) {
       expect(readme).not.toContain(s);
     }
   });
