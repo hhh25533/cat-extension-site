@@ -14,6 +14,7 @@ const CSP_META = `<meta http-equiv="Content-Security-Policy" content="default-sr
 const REFERRER_META = '<meta name="referrer" content="no-referrer">';
 const SCRIPT_MAIN = '<script type="module" src="assets/main.js"></script>';
 const BODY_END = '</body>';
+const LINK_STYLE = '<link rel="stylesheet" href="assets/style.css">';
 
 // 依序做字串替換；每一步都必須真的替換到東西，否則測試本身失效
 function mutateFrom(base, ...pairs) {
@@ -40,7 +41,7 @@ const checkKofi = (html, ex = exists) => checkPage(html, { exists: ex, kofi: tru
 const TABLE_CODES = [
   'CSP_MISSING', 'CSP_ORDER', 'REFERRER_MISSING', 'SCRIPT_INLINE', 'SCRIPT_BAD',
   'FORBIDDEN_ELEMENT', 'FORBIDDEN_ATTR', 'RESOURCE_BAD', 'LINK_BAD', 'ANCHOR_MISSING',
-  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING', 'KOFI_SCRIPT',
+  'IMG_ALT', 'LANG_ATTR', 'LANG_PAIR', 'HTML_LANG', 'TOGGLE_MISSING', 'KOFI_SCRIPT', 'DUP_ATTR',
 ];
 
 describe('page-rules: 合規範例（AC-S5 檢查器本身）', () => {
@@ -280,8 +281,8 @@ describe('page-rules: 檢查器 fail-closed 與代碼表', () => {
     await expect(checkPage(VALID, {})).rejects.toThrow(TypeError);
   });
 
-  test('R23 CODES 長度 16 且與 4.2 表的代碼完全相同', () => {
-    expect(CODES).toHaveLength(16);
+  test('R23 CODES 長度 17 且與 4.2 表的代碼完全相同', () => {
+    expect(CODES).toHaveLength(17);
     expect([...CODES].sort()).toEqual([...TABLE_CODES].sort());
   });
 
@@ -382,5 +383,121 @@ describe('page-rules: Ko-fi widget 頁（SITE-SPEC §6 第 1、3 條）', () => 
     expect(Object.isFrozen(KOFI_PAGES)).toBe(true);
     expect(EXTERNAL_HOSTS).toEqual(['github.com', 'ko-fi.com']);
     expect(Object.isFrozen(EXTERNAL_HOSTS)).toBe(true);
+  });
+});
+
+describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2／H3／H5／M2）', () => {
+  // 重複屬性：瀏覽器取第一個值，檢查器也必須取第一個，且重複本身就是 DUP_ATTR（SITE-SPEC §6-8）
+  test('H2a 重複 href，第一個是 javascript: → DUP_ATTR 與 LINK_BAD（取第一值）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="javascript:alert(1)" href="privacy.html">']);
+    const codes = await check(html);
+    expect(codes).toContain('DUP_ATTR');
+    expect(codes).toContain('LINK_BAD');
+  });
+
+  test('H2b 重複 href 且兩值都合法（大小寫不同）→ 恰為 DUP_ATTR', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="privacy.html" HREF="privacy.html">']);
+    expect(await check(html)).toEqual(['DUP_ATTR']);
+  });
+
+  test('H2c img 重複 src，第一個是 data: → DUP_ATTR 與 RESOURCE_BAD（取第一值）', async () => {
+    const html = mutate(['<img src="assets/icon-32.png"', '<img src="data:x" src="assets/icon-32.png"']);
+    const codes = await check(html);
+    expect(codes).toContain('DUP_ATTR');
+    expect(codes).toContain('RESOURCE_BAD');
+  });
+
+  test('H2d CSP meta 重複 content，第一個是錯的 → DUP_ATTR 與 CSP_MISSING（取第一值）', async () => {
+    const html = mutate([CSP_META, CSP_META.replace('content="', 'content="x" content="')]);
+    const codes = await check(html);
+    expect(codes).toContain('DUP_ATTR');
+    expect(codes).toContain('CSP_MISSING');
+  });
+
+  // CSP meta 只在 <head> 內、不在 <template> 內才算數（SITE-SPEC §6-1）
+  test('H3a CSP meta 移到 <body> 內 → CSP_MISSING', async () => {
+    const html = mutate([CSP_META + '\n', ''], ['<body>', '<body>\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  test('H3b CSP meta 包在 <template> 內（仍在 head 原位）→ CSP_MISSING', async () => {
+    const html = mutate([CSP_META, '<template>' + CSP_META + '</template>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  test('H3c 合規的 widget 頁與一般頁仍回傳 []（防退化）', async () => {
+    expect(await checkKofi(KOFI_VALID)).toEqual([]);
+    expect(await check(VALID)).toEqual([]);
+  });
+
+  // 缺 </head> 時 headDepth 不會歸零；<body> 之後的 CSP meta 仍不得算數（bodyStarted 防線）
+  test('H3d 缺 </head>、CSP meta 在 <body> 內 → CSP_MISSING', async () => {
+    const html = mutate(['</head>', ''], [CSP_META + '\n', ''], ['<body>', '<body>\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  test('H3e 只刪掉 </head>、CSP 仍在原位 → []（防退化）', async () => {
+    const html = mutate(['</head>', '']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // template 內的元素不代表 body 已開始；template 在 CSP 之前、仍在 head 內，CSP 必須照常算數
+  test('H3f <template> 內有元素、CSP 在其後（都在 head 內）→ []', async () => {
+    const html = mutate([CSP_META, '<template><div></div></template>\n' + CSP_META]);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 連結與 script 的先後順序（SITE-SPEC §6-1 的 CSP_ORDER）；M3 變異以此測試證明 link 也被計入
+  test('H5a <link rel="stylesheet"> 移到 CSP meta 之前 → CSP_ORDER（防退化）', async () => {
+    const html = mutate([LINK_STYLE + '\n', ''], [CSP_META, LINK_STYLE + '\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_ORDER');
+  });
+
+  test('H5b script src 改成 index.html（exists 為 true）→ SCRIPT_BAD（防退化）', async () => {
+    const existsWithIndex = (p) => exists(p) || p === 'index.html';
+    const html = mutate(['src="assets/main.js"', 'src="index.html"']);
+    expect(await check(html, existsWithIndex)).toContain('SCRIPT_BAD');
+  });
+
+  test('H5c <main srcdoc="x"> → FORBIDDEN_ATTR（防退化）', async () => {
+    const html = mutate(['<main>', '<main srcdoc="x">']);
+    expect(await check(html)).toContain('FORBIDDEN_ATTR');
+  });
+
+  test('H5d stylesheet href 含反斜線（exists 一律 true）→ RESOURCE_BAD（防退化）', async () => {
+    const html = mutate(['href="assets/style.css"', 'href="assets\\style.css"']);
+    expect(await check(html, () => true)).toContain('RESOURCE_BAD');
+  });
+
+  test('H5e <a href="https://:pw@github.com/"> 帶密碼 → LINK_BAD（防退化）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://:pw@github.com/">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('H5f 參數型別錯誤 → reject 明確的 TypeError 訊息（fail-closed，防退化）', async () => {
+    await expect(checkPage('', {})).rejects.toThrow('checkPage: exists 必須是函式');
+    await expect(checkPage(42, { exists })).rejects.toThrow('checkPage: html 必須是字串');
+  });
+
+  // 外部網址原始 href 不得帶連接埠（含 :443），URL.port 會把 :443 正規化成空字串
+  test('M2a <a href="https://github.com:443/"> 帶預設連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://github.com:443/">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('M2b <a href="https://github.com:/x"> 空連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://github.com:/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  // WHATWG 對 special scheme 會略過 // 之後多出的斜線；原始 authority 必須在略過斜線之後才取
+  test('H5g <a href="https:////github.com:443/">（多斜線）帶連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https:////github.com:443/">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('H5g <a href="https:///github.com:443/">（三斜線）帶連接埠 → LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https:///github.com:443/">']);
+    expect(await check(html)).toContain('LINK_BAD');
   });
 });
