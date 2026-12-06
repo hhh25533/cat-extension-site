@@ -185,11 +185,11 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
     './privacy.html',
     'privacy.html?lang=fr',
     ' https://github.com/',
-    'https://www.ko-fi.com/davidting',
+    'https://www.ko-fi.com/findingfun',
     'https://storage.ko-fi.com/x',
-    'http://ko-fi.com/davidting',
-    'https://ko-fi.com:8443/davidting',
-    'https://user@ko-fi.com/davidting',
+    'http://ko-fi.com/findingfun',
+    'https://ko-fi.com:8443/findingfun',
+    'https://user@ko-fi.com/findingfun',
     'https://ko-fi.com.evil.example/',
     'https://www.buymeacoffee.com/someone',
     'https://buymeacoffee.com/',
@@ -204,7 +204,7 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
   const ALLOWED_LINK_HREFS = [
     'privacy.html?lang=zh-Hant#top',
     'index.html#x',
-    'https://ko-fi.com/davidting',
+    'https://ko-fi.com/findingfun',
   ];
   for (const href of ALLOWED_LINK_HREFS) {
     test(`R15 <a href=${JSON.stringify(href)}> 合規 → []`, async () => {

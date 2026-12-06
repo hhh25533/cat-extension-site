@@ -19,8 +19,8 @@ function functionWin(draw) {
 }
 
 describe('AC-S10 drawKofi：常數與設定物件', () => {
-  test('D1 KOFI_ACCOUNT 是 davidting；KOFI_OPTIONS 恰為五鍵且凍結', () => {
-    expect(KOFI_ACCOUNT).toBe('davidting');
+  test('D1 KOFI_ACCOUNT 是 findingfun；KOFI_OPTIONS 恰為五鍵且凍結', () => {
+    expect(KOFI_ACCOUNT).toBe('findingfun');
     expect(KOFI_OPTIONS).toEqual(EXPECTED_OPTIONS);
     expect(Object.keys(KOFI_OPTIONS).length).toBe(5);
     expect(Object.isFrozen(KOFI_OPTIONS)).toBe(true);
@@ -31,7 +31,7 @@ describe('AC-S10 drawKofi：常數與設定物件', () => {
     const result = drawKofi({ kofiWidgetOverlay: { draw } });
     expect(result).toBe(true);
     expect(draw).toHaveBeenCalledTimes(1);
-    expect(draw.mock.calls[0][0]).toBe('davidting');
+    expect(draw.mock.calls[0][0]).toBe('findingfun');
     const cfg = draw.mock.calls[0][1];
     expect(cfg).toEqual(KOFI_OPTIONS);
     expect(cfg).not.toBe(KOFI_OPTIONS);

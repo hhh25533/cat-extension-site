@@ -121,7 +121,7 @@ describe('頁面集合與 README.md', () => {
       'KOFI_ACCOUNT',
       'KOFI_OPTIONS',
       'assets/kofi.js',
-      'https://ko-fi.com/davidting',
+      'https://ko-fi.com/findingfun',
       'aside#site-notice',
       'TODO_FILL:',
       'bun test',

@@ -6,7 +6,7 @@ Public help page and privacy policy for the Pixel Cat Chrome extension. The site
 
 ## Ko-fi link and widget
 
-The site supports the author through Ko-fi (https://ko-fi.com/davidting).
+The site supports the author through Ko-fi (https://ko-fi.com/findingfun).
 
 - **Link**: the site has exactly one Ko-fi link, the `<a id="kofi-link">` element in the Support section of `index.html`. It works even without JavaScript.
 - **Account**: the single source of the account name is `KOFI_ACCOUNT` in `assets/kofi.js`. To switch accounts, change `KOFI_ACCOUNT` and the `href` of `a#kofi-link` together; `test/pages.test.js` checks that they match.
@@ -29,7 +29,7 @@ Items only the maintainer can decide or do. Remove each line once it is done.
 
 - TODO_FILL: 擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`／`.en.md` 是否也要提到「說明網站的首頁會載入 Ko-fi」。本 repo 取不到正本，`privacy.html` 的網站說明尚未與正本同步。
 - TODO_FILL: 部署到 GitHub Pages 後，用瀏覽器確認首頁的 Ko-fi 浮動按鈕會出現、贊助視窗能開啟，且開發人員工具的 Console 沒有 Content-Security-Policy 錯誤（自動測試驗證不到 widget 的實際顯示）。
-- TODO_FILL: 確認 Ko-fi 頁面 https://ko-fi.com/davidting 已設定完成（頭像、介紹、收款方式）。
+- TODO_FILL: 確認 Ko-fi 頁面 https://ko-fi.com/findingfun 已設定完成（頭像、介紹、收款方式）。
 - TODO_FILL: 擴充功能上架後，把 `index.html` 的「即將上架 Chrome 線上應用程式商店」換成商店連結（要同時把商店主機加進 `docs/SITE-SPEC.md` §6 與 `test/page-rules.js` 的 `EXTERNAL_HOSTS`）。
 
 ## Development
