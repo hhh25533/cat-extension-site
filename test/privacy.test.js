@@ -4,6 +4,7 @@ import { describe, test, expect } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkPage, KOFI_SCRIPT_SRC, PAGES } from './page-rules.js';
+import { KOFI_ACCOUNT } from '../assets/kofi.js';
 import { ROOT, exists, pageText, readRepoFile } from './helpers.js';
 
 const PAGE = 'privacy.html';
@@ -137,5 +138,12 @@ describe('頁面集合與 README.md', () => {
     ]) {
       expect(readme).not.toContain(s);
     }
+  });
+
+  // Y11：§4.1／§4.3，逐一精確比對（Y7 的 toContain 是前綴比對，攔不到 findingfuns 這類回退；L3 round1 F3）
+  test('Y11 README 每個 ko-fi.com 網址都精確等於 https://ko-fi.com/ + KOFI_ACCOUNT', () => {
+    const urls = readRepoFile(README).match(/https?:\/\/ko-fi\.com\/[A-Za-z0-9_-]*/g) ?? [];
+    expect(urls.length).toBeGreaterThanOrEqual(1);
+    expect(urls).toEqual(urls.map(() => 'https://ko-fi.com/' + KOFI_ACCOUNT));
   });
 });

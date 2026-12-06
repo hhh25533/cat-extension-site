@@ -38,17 +38,21 @@ describe('AC-S10 drawKofi：常數與設定物件', () => {
     expect(Object.isFrozen(cfg)).toBe(false);
   });
 
-  test('D3 第三方改寫傳入的設定物件，不污染 KOFI_OPTIONS，下一次呼叫不受影響', () => {
+  test('D3 第三方改寫傳入的設定物件：下一次呼叫收到全新拷貝（字面鍵檢查），KOFI_OPTIONS 不變', () => {
+    // 含句點的鍵若用 toHaveProperty 會被當成路徑，對字面鍵是空轉，所以用 Object.hasOwn 檢查；且必須在改寫之前記錄。
+    const seenBefore = [];
     const draw = mock((account, cfg) => {
+      seenBefore.push(Object.hasOwn(cfg, 'floating-chat.core.pageId'));
       cfg['floating-chat.core.pageId'] = 'x';
     });
     const win = { kofiWidgetOverlay: { draw } };
     drawKofi(win);
-    expect(Object.keys(KOFI_OPTIONS).length).toBe(5);
-    expect(KOFI_OPTIONS).toEqual(EXPECTED_OPTIONS);
     drawKofi(win);
     expect(draw).toHaveBeenCalledTimes(2);
-    expect(draw.mock.calls[1][1]).not.toHaveProperty('floating-chat.core.pageId');
+    expect(seenBefore).toEqual([false, false]);
+    expect(draw.mock.calls[0][1]).not.toBe(draw.mock.calls[1][1]);
+    expect(Object.keys(KOFI_OPTIONS).length).toBe(5);
+    expect(KOFI_OPTIONS).toEqual(EXPECTED_OPTIONS);
   });
 
   test('D4 draw 以 kofiWidgetOverlay 為 this（方法呼叫）', () => {
