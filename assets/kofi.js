@@ -15,6 +15,7 @@ export const KOFI_OPTIONS = Object.freeze({
 /** 呼叫頁面已載入的 Ko-fi widget（window.kofiWidgetOverlay.draw）；成功呼叫回傳 true，widget 不可用或任何例外回傳 false，不拋出。 */
 export function drawKofi(win) {
   try {
+    if (typeof win !== 'object' || win === null) return false;
     const overlay = win?.kofiWidgetOverlay;
     if (typeof overlay?.draw !== 'function') return false;
     overlay.draw(KOFI_ACCOUNT, { ...KOFI_OPTIONS });

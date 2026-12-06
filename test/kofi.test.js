@@ -11,6 +11,13 @@ const EXPECTED_OPTIONS = {
   'floating-chat.stylesheets': '[]',
 };
 
+/** 函式也是物件，但 win 必須是一般物件：就算函式上掛著可呼叫的 draw，也要回 false。 */
+function functionWin(draw) {
+  const win = () => {};
+  win.kofiWidgetOverlay = { draw };
+  return win;
+}
+
 describe('AC-S10 drawKofi：常數與設定物件', () => {
   test('D1 KOFI_ACCOUNT 是 davidting；KOFI_OPTIONS 恰為五鍵且凍結', () => {
     expect(KOFI_ACCOUNT).toBe('davidting');
@@ -62,6 +69,7 @@ describe('AC-S10 drawKofi：不合法輸入一律回 false 且不拋出', () => 
     ['kofiWidgetOverlay 為 null', { kofiWidgetOverlay: null }],
     ['kofiWidgetOverlay 為空物件（沒有 draw）', { kofiWidgetOverlay: {} }],
     ['draw 為字串', { kofiWidgetOverlay: { draw: 'x' } }],
+    ['win 為函式（帶可呼叫的 draw）', functionWin(mock(() => undefined))],
   ];
 
   for (const [name, win] of badWindows) {
@@ -69,6 +77,12 @@ describe('AC-S10 drawKofi：不合法輸入一律回 false 且不拋出', () => 
       expect(drawKofi(win)).toBe(false);
     });
   }
+
+  test('D5b win 為函式：回 false、draw 未被呼叫', () => {
+    const draw = mock(() => undefined);
+    expect(drawKofi(functionWin(draw))).toBe(false);
+    expect(draw).toHaveBeenCalledTimes(0);
+  });
 
   test('D6 draw 丟例外：回 false、不拋出', () => {
     const win = { kofiWidgetOverlay: { draw() { throw new Error('boom'); } } };
