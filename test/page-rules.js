@@ -234,7 +234,8 @@ function isValidToggle(toggles) {
 function inspectElement(el, state) {
   const tag = el.tagName;
   const { attrs, hasDuplicate } = attributesOf(el);
-  if (!HEAD_CONTENT_TAGS.has(tag)) state.bodyStarted = true;
+  // template 內的元素屬於 template 內容，不代表 body 已開始（templateDepth 在 '*' 之前已遞增）
+  if (state.templateDepth === 0 && !HEAD_CONTENT_TAGS.has(tag)) state.bodyStarted = true;
   if (hasDuplicate) state.codes.add('DUP_ATTR');
   recordFacts(tag, attrs, state);
   checkElement(tag, attrs, state);

@@ -441,6 +441,12 @@ describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2�
     expect(await check(html)).toEqual([]);
   });
 
+  // template 內的元素不代表 body 已開始；template 在 CSP 之前、仍在 head 內，CSP 必須照常算數
+  test('H3f <template> 內有元素、CSP 在其後（都在 head 內）→ []', async () => {
+    const html = mutate([CSP_META, '<template><div></div></template>\n' + CSP_META]);
+    expect(await check(html)).toEqual([]);
+  });
+
   // 連結與 script 的先後順序（SITE-SPEC §6-1 的 CSP_ORDER）；M3 變異以此測試證明 link 也被計入
   test('H5a <link rel="stylesheet"> 移到 CSP meta 之前 → CSP_ORDER（防退化）', async () => {
     const html = mutate([LINK_STYLE + '\n', ''], [CSP_META, LINK_STYLE + '\n' + CSP_META]);
