@@ -848,4 +848,18 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // <!…> 整段略過（M57 靶點）：doctype 的 PUBLIC 引號內有 </body>，第一個 > 就結束 doctype，這個 </body> 不是標籤，合格不得回報錯誤（防退化）
+  test('U13 doctype 的 PUBLIC 引號內含 </body>（第一個 > 即結束）→ []（防退化）', async () => {
+    const html = mutate(['<!doctype html>', '<!doctype html PUBLIC "</body>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // <!…> 到第一個 > 為止，不辨識 = 後的引號（skipToTagEnd 的 = 引號版本會放行，fail-open）：x="a> 之後的兩個 </body> 都必須被看見
+  test('U14 doctype 的 x="a> 之後有兩個 </body> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<!doctype html>', '<!doctype html x="a></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });
