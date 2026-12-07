@@ -980,4 +980,40 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 重複的 </head>：兩個都在 <head> 之後，只有「超過一次」條件能擋（M75 靶點；S1b 的 </head> 同時早於 <head>，會遮住這條）
+  test('D1 </head> 出現兩次（</head></head>）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['</head>', '</head></head>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 屬性狀態機的 HTML 空白（M76 靶點）：屬性名前的 tab／LF／FF／CR 與空格相同，之後的 =" 不開始引號值，兩個 </body> 都必須被看見
+  for (const [label, ws] of [['tab', '\t'], ['LF', '\n'], ['FF', '\f'], ['CR', '\r']]) {
+    test(`D2-${label} 屬性名前的 ${label} 是 HTML 空白 → CSP_MISSING 與 REFERRER_MISSING`, async () => {
+      const html = mutate([BODY_END, `<p ${ws}="a></body></body>`]);
+      const codes = await check(html);
+      expect(codes).toContain('CSP_MISSING');
+      expect(codes).toContain('REFERRER_MISSING');
+    });
+  }
+
+  // 標籤名在 HTML 空白處結束（M77 靶點）：</body 後接空白仍是 </body>，兩個都必須計入重複
+  for (const [label, ws] of [['tab', '\t'], ['LF', '\n'], ['FF', '\f'], ['CR', '\r']]) {
+    test(`D3-${label} 結束標籤的標籤名在 ${label} 處結束（</body 後接 ${label}）仍算 </body → CSP_MISSING 與 REFERRER_MISSING`, async () => {
+      const html = mutate([BODY_END, `</body${ws}></body${ws}>`]);
+      const codes = await check(html);
+      expect(codes).toContain('CSP_MISSING');
+      expect(codes).toContain('REFERRER_MISSING');
+    });
+  }
+
+  // 標籤名在 / 結束（M78 靶點）：<head/> 的標籤名是 head，第二個 <head> 開始標籤讓整頁不算數
+  test('D4 <head/> 的標籤名在 / 結束 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['</head>', '<head/></head>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });
