@@ -897,9 +897,17 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(await check(html)).toEqual([]);
   });
 
-  // 屬性名裡的 " 只是字元，不開始引號值：<p "a=x> 的 > 結束標籤，兩個 </body> 都必須被看見（M61 靶點）
+  // 屬性名開頭的 " 在 BEFORE_NAME 被消費為屬性名第一個字，不進 NAME 分支：<p "a=x> 的 > 結束標籤，兩個 </body> 都必須被看見（M64 靶點）
   test('V6 屬性名含 " 只是字元 → CSP_MISSING 與 REFERRER_MISSING', async () => {
     const html = mutate([BODY_END, '<p "a=x></p></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 屬性名中段的 " 只是字元（NAME 狀態，V6 碰不到）：<p a"b=x> 的 > 結束標籤，兩個 </body> 都必須被看見（M61 靶點；q-011 方案 A）
+  test('V7 屬性名中段含 " 只是字元 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p a"b=x></p></body></body>']);
     const codes = await check(html);
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
