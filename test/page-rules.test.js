@@ -808,4 +808,28 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 開始標籤屬性值引號內的 > 不結束標籤：meta 的 content 值含 "><head "（M45 靶點，與 U7 不同元素）
+  test('U8 meta 的 content 值含 "><head "、之後的 </head> 早於真正的 <head> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '<meta name="x" content="><head "></head><head>'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 未加引號的屬性值裡的 " 不是引號：<p a=x"> 的 > 仍結束標籤，兩個 </body> 都必須被看見（M53 靶點）
+  test('U9 未加引號的屬性值含 "（<p a=x"></p></body></body>）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p a=x"></p></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // = 與引號之間可有 HTML 空白：content = "…" 的引號仍是屬性值的引號（M54 靶點）
+  test('U10 = 與引號之間有空白（content = "><head "）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '<meta name="x" content = "><head "></head><head>'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });

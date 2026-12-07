@@ -281,20 +281,27 @@ async function tagSkeleton(html) {
     .text();
 }
 
-// 從 from 往後找第一個不在引號內的 >，回傳它之後的位置；找不到回傳 s.length（SITE-SPEC §6-1「文件結構」）
+// 從 from 往後找第一個不在屬性值引號內的 >，回傳它之後的位置；找不到回傳 s.length（SITE-SPEC §6-1「文件結構」）
 function skipToTagEnd(s, from) {
   let quote = null;
   for (let i = from; i < s.length; i++) {
     const ch = s[i];
     if (quote !== null) {
       if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
+    } else if ((ch === '"' || ch === "'") && opensAttrValue(s, from, i)) {
       quote = ch;
     } else if (ch === '>') {
       return i + 1;
     }
   }
   return s.length;
+}
+
+// 引號只有緊接在 = 之後（可略過 HTML 空白）才開始屬性值；其他位置的 " 或 ' 是一般字元，與瀏覽器的 tokenizer 相同
+function opensAttrValue(s, from, i) {
+  let j = i - 1;
+  while (j >= from && '\t\n\f\r '.includes(s[j])) j--;
+  return j >= from && s[j] === '=';
 }
 
 // 從 < 的位置切出一個標籤並推入 tokens，回傳下一個掃描位置；<!…> 整段略過，不是標籤名的 < 只前進一格
