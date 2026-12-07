@@ -966,4 +966,18 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 引號值結束後的下一個屬性仍要辨識引號（AFTER_QUOTED 轉移；M72 靶點）：b 的引號值內 > 與 </body> 不結束標籤，後面的 </body> 合格
+  test('Q1 引號值之後的下一個屬性仍辨識引號：b="normal></body>" 內的 > 與 </body> 不結束標籤 → []（防退化）', async () => {
+    const html = mutate([BODY_END, '<p a="1" b="normal></body>"></p></body>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 唯一的 </body> 早於 <body>（M73 靶點）：其後緊接著 <body>，由「其後還有其他標籤」條件拒絕，不靠 open 與 close 的先後比較
+  test('B1 唯一的 </body> 在 <body> 之前 → CSP_MISSING 與 REFERRER_MISSING（防退化）', async () => {
+    const html = mutate(['</body>\n</html>', '</html>'], ['<body>', '</body><body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });

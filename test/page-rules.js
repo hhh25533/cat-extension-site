@@ -388,13 +388,14 @@ function headOpenRepeated(tokens) {
 }
 
 // </body>：超過一次，或唯一的一個位於第一個 <body> 開始標籤之前（或沒有），或其後的標籤不是空的也不是恰好一個 </html>
+// </body> 早於 <body> 時其後必有 <body>，由下方「其後還有其他標籤」條件涵蓋（SITE-SPEC §6-1）
 function bodyMisplaced(tokens) {
   const closes = closeIndexes(tokens, 'body');
   if (closes.length > 1) return true;
   if (closes.length === 0) return false;
   const [close] = closes;
   const open = firstOpenIndex(tokens, 'body');
-  if (open === -1 || close < open) return true;
+  if (open === -1) return true;
   const after = tokens.slice(close + 1);
   const isHtmlClose = after.length === 1 && after[0].close && after[0].name === 'html';
   return after.length > 0 && !isHtmlClose;
