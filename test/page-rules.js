@@ -27,6 +27,13 @@ const CLASS_EN = 'l-en';
 const TOGGLE_ID = 'lang-toggle';
 const LINK_FORBIDDEN_CHARS = /[\s\\\u0000-\u001f]/;
 const ANCHOR_HREF = /^#[A-Za-z][A-Za-z0-9_-]*$/;
+// 文件結構（SITE-SPEC §6-1）用的標籤樣式；開始標籤要求標籤名結束（<header> 不是 <head>）
+const HEAD_OPEN = /<head(?=[\s/>])/i;
+const BODY_OPEN = /<body(?=[\s/>])/i;
+const HTML_CLOSE = /<\/html\s*>/gi;
+const HEAD_CLOSE = /<\/head\s*>/gi;
+const BODY_CLOSE = /<\/body\s*>/gi;
+const ONE_HTML_CLOSE = /<\/html\s*>/i;
 
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -52,9 +59,9 @@ function classesOf(attrs) {
   return (attrs.get('class') ?? '').split(/\s+/);
 }
 
-// 位置規則（SITE-SPEC §6-1、§6-2）：只在 <head> 內、不在 <template> 內、body 開始之前才算數
+// 位置規則（SITE-SPEC §6-1、§6-2）：只在 <head> 內、不在 <template> 內、body 開始之前、文件結構合格才算數
 function inHeadScope(state) {
-  return state.headDepth > 0 && state.templateDepth === 0 && !state.bodyStarted;
+  return state.headDepth > 0 && state.templateDepth === 0 && !state.bodyStarted && !state.structureBad;
 }
 
 // CSP 與 referrer meta 都套用同一個位置規則；瀏覽器不會套用 head 之外的 meta
@@ -237,8 +244,6 @@ function isValidToggle(toggles) {
 function inspectElement(el, state) {
   const tag = el.tagName;
   const { attrs, hasDuplicate } = attributesOf(el);
-  // </html> 之後的內容一律視為 body 已開始（SITE-SPEC §6-1）
-  if (state.htmlClosed) state.bodyStarted = true;
   // template 內的元素屬於 template 內容，不代表 body 已開始（templateDepth 在 '*' 之前已遞增）
   if (state.templateDepth === 0 && !HEAD_CONTENT_TAGS.has(tag)) state.bodyStarted = true;
   if (hasDuplicate) state.codes.add('DUP_ATTR');
@@ -273,11 +278,55 @@ function finishPage(state) {
   if (state.kofi && state.kofiScripts !== 1) state.codes.add('KOFI_SCRIPT');
 }
 
+// 去掉註解與文字後的標籤序列：註解與文字內容裡的 < 不會被當成標籤
+async function tagSkeleton(html) {
+  return new HTMLRewriter()
+    .onDocument({ comments: (c) => c.remove(), text: (t) => t.remove() })
+    .transform(new Response(html))
+    .text();
+}
+
+function tagsAfter(tags, match) {
+  return tags.slice(match.index + match[0].length);
+}
+
+// </html>：超過一次，或唯一的一個後面還有標籤
+function htmlCloseMisplaced(tags, closes) {
+  if (closes.length > 1) return true;
+  return closes.length === 1 && tagsAfter(tags, closes[0]).includes('<');
+}
+
+// </head>：超過一次，或唯一的一個位於第一個 <head> 開始標籤之前（或沒有 <head> 開始標籤）
+function headCloseMisplaced(tags, closes) {
+  if (closes.length > 1) return true;
+  if (closes.length === 0) return false;
+  const headOpen = tags.search(HEAD_OPEN);
+  return headOpen === -1 || closes[0].index < headOpen;
+}
+
+// </body>：超過一次，或唯一的一個位於第一個 <body> 開始標籤之前，或其後除了一個 </html> 與空白外還有標籤
+function bodyCloseMisplaced(tags, closes) {
+  if (closes.length > 1) return true;
+  if (closes.length === 0) return false;
+  const [close] = closes;
+  const bodyOpen = tags.search(BODY_OPEN);
+  if (bodyOpen === -1 || close.index < bodyOpen) return true;
+  return tagsAfter(tags, close).replace(ONE_HTML_CLOSE, '').trim().includes('<');
+}
+
+// 文件結構（SITE-SPEC §6-1「文件結構」）：tags 是 tagSkeleton 的結果；任一條件成立就回傳 true（fail-closed）
+function hasMisplacedEndTag(tags) {
+  return htmlCloseMisplaced(tags, [...tags.matchAll(HTML_CLOSE)])
+    || headCloseMisplaced(tags, [...tags.matchAll(HEAD_CLOSE)])
+    || bodyCloseMisplaced(tags, [...tags.matchAll(BODY_CLOSE)]);
+}
+
 // fail-closed：參數不合法就丟 TypeError，不回空清單；kofi 省略時當 false（一般頁，最嚴格）
 export async function checkPage(html, { exists, kofi = false } = {}) {
   if (typeof html !== 'string') throw new TypeError('checkPage: html 必須是字串');
   if (typeof exists !== 'function') throw new TypeError('checkPage: exists 必須是函式');
   if (typeof kofi !== 'boolean') throw new TypeError('checkPage: kofi 必須是布林值');
+  const structureBad = hasMisplacedEndTag(await tagSkeleton(html));
   const state = {
     exists,
     kofi,
@@ -286,11 +335,11 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     cspSeen: false,
     scriptOrLinkBeforeCsp: false,
     referrerSeen: false,
+    structureBad,
     headDepth: 0,
     templateDepth: 0,
     rawTextDepth: 0,
     bodyStarted: false,
-    htmlClosed: false,
     ids: new Set(),
     anchorTargets: [],
     zhCount: 0,
@@ -303,7 +352,6 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     .on('head', { element: (el) => trackDepth(el, state, 'headDepth') })
     .on('template', { element: (el) => trackDepth(el, state, 'templateDepth') })
     .on('title, script, style, noscript', { element: (el) => trackDepth(el, state, 'rawTextDepth') })
-    .on('html', { element: (el) => { el.onEndTag(() => { state.htmlClosed = true; }); } })
     .on('*', { element: (el) => inspectElement(el, state) })
     .on('script', { text: (chunk) => inspectScriptText(chunk, state) })
     .onDocument({ text: (chunk) => inspectDocumentText(chunk, state) });

@@ -2,6 +2,8 @@ import { describe, test, expect } from 'bun:test';
 import { checkPage, CODES, CSP } from './page-rules.js';
 // 新增的常數用命名空間讀取：尚未匯出時得到 undefined（個別測試紅），而不是整檔連結失敗
 import * as pageRules from './page-rules.js';
+// 真實頁面的資源檢查用 repo 內的實際檔案（與 pages.test.js、privacy.test.js 相同）
+import { exists as repoExists } from './helpers.js';
 
 const { CSP_KOFI, KOFI_PAGES, KOFI_SCRIPT_SRC, EXTERNAL_HOSTS } = pageRules;
 
@@ -659,5 +661,53 @@ describe('page-rules: 全範圍 L4 round1 補強（SITE-SPEC §6；AC-S5）', ()
     const codes = await check(html);
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
+  });
+});
+
+describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；全範圍 L3 補審）', () => {
+  // 前置的孤立 </html> 之後又出現 <html>：瀏覽器會改變建構，整頁 CSP 與 referrer 都不算數（fail-closed）
+  test('S1a 前置的 </html> 之後又出現 <html> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<html lang="zh-Hant"', '</html><html lang="zh-Hant"']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // <head> 之前已有一個 </head>（共兩個 </head>）→ 整頁不算數
+  test('S1b <head> 之前多一個 </head>（</head><head>）→ CSP_MISSING', async () => {
+    const html = mutate(['<head>', '</head><head>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // </body> 之後還有 </html> 以外的標籤 → 整頁不算數
+  test('S1c </body> 之後還有 <p> 標籤 → CSP_MISSING', async () => {
+    const html = mutate([BODY_END, '</body><p>x</p>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // </html> 出現超過一次 → 整頁不算數
+  test('S1d 檔尾的 </html> 重複（</html></html>）→ CSP_MISSING', async () => {
+    const html = mutate(['</html>', '</html></html>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 註解內的 </html> 不是標籤，不得讓 CSP 失效（tagSkeleton 必須移除註解）
+  test('S1e CSP meta 之前有註解 <!-- </html> --> → []（防退化）', async () => {
+    const html = mutate([CSP_META, '<!-- </html> -->\n' + CSP_META]);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 真實頁面的 <header> 不得被當成 <head> 開始標籤；index.html 與 privacy.html 都必須合規（防退化）
+  test('S1f 真實的 index.html（widget 頁）與 privacy.html（一般頁）→ []（<header> 不是 <head>）', async () => {
+    const indexHtml = await Bun.file(new URL('../index.html', import.meta.url)).text();
+    const privacyHtml = await Bun.file(new URL('../privacy.html', import.meta.url)).text();
+    expect(await checkKofi(indexHtml, repoExists)).toEqual([]);
+    expect(await check(privacyHtml, repoExists)).toEqual([]);
+  });
+
+  // referrer meta 在 </head> 之後、<body> 之前：不在 head 內，不算數（SITE-SPEC §6-2，與 CSP 同一位置規則）
+  test('S2a referrer meta 放在 </head> 與 <body> 之間 → REFERRER_MISSING', async () => {
+    const html = mutate([REFERRER_META + '\n', ''], ['</head>\n<body>', '</head>\n' + REFERRER_META + '\n<body>']);
+    expect(await check(html)).toContain('REFERRER_MISSING');
   });
 });
