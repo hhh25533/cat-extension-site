@@ -912,4 +912,58 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 以下七條各自綁住一個保護（AC-S5）：移除任一保護，對應的測試都必須變紅；M65～M71 為變異編號
+
+  // 註解移除（M65）：註解內的 > 與 </html> 不是標籤，tagSkeleton 必須先移除註解
+  test('C1 CSP meta 之前有含 > 與 </html> 的註解 → []（註解移除獨立測試）', async () => {
+    const html = mutate(['<meta charset="utf-8">', '<!-- > </html> --><meta charset="utf-8">']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 離開單引號值（M66）：SQ 遇到 ' 必須離開 SQ，之後的 </body></body> 才看得見
+  test("A1 單引號值結束後的 </body></body> 被看見 → CSP_MISSING 與 REFERRER_MISSING", async () => {
+    const html = mutate([BODY_END, "<p a='x'></p></body></body>"]);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 未加引號值遇空白回到屬性名前（M67）：b="normal></body>" 的 > 在引號內，兩個 </body> 之前的標籤合格 → []
+  test('A2 未加引號值 x 之後遇空白，b="normal></body>" 的 > 與 </body> 在引號內 → []（防退化）', async () => {
+    const html = mutate([BODY_END, '<p a=x b="normal></body>"></p></body>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 屬性名前遇空白不進 NAME（M68）：<p ="a> 的 = 在 BEFORE_NAME 不是屬性名，兩個 </body> 都必須被看見
+  test('A3 屬性名前的空白後接 =，之後的兩個 </body> 被看見 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p ="a></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 屬性名遇 / 離開 NAME（M69）：<p a/="a> 的 / 結束屬性名，之後兩個 </body> 都必須被看見
+  test('A4 屬性名 a 之後接 /，之後的兩個 </body> 被看見 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p a/="a></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 屬性名前遇 / 不進 NAME（M70）：<p /="a> 的 / 在 BEFORE_NAME，之後兩個 </body> 都必須被看見
+  test('A5 屬性名前的空白後接 /，之後的兩個 </body> 被看見 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p /="a></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 標籤名轉小寫（M71）：</BODY> 與 </body> 是同一個結束標籤，兩個 </BODY> 都必須被算成重複
+  test('L1 </BODY></BODY> 大寫標籤名仍視為 body → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '</BODY></BODY>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });
