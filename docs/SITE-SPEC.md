@@ -45,7 +45,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 
 ## 4. `index.html` 內容（文案是正本，照抄）
 
-`<title>`：`Pixel Cat 像素貓`。`<meta name="description" content="Pixel Cat：一隻住在網頁上的像素貓 Chrome 擴充功能。A pixel-art cat that lives on your web pages.">`。favicon `assets/icon-32.png`。
+`<title>`：`Pixel Cat 像素貓｜有貓相伴的工作日常`。`<meta name="description" content="讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.">`。favicon `assets/icon-32.png`。
 
 | 區塊（元素 id） | 中文 | English |
 |---|---|---|

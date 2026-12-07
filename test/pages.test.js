@@ -12,8 +12,8 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', '
 const HIDE_ZH = /html\[data-lang="en"\]\s+\.l-zh\s*\{\s*display:\s*none;?\s*\}/;
 const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s*\}/;
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
-const TITLE = 'Pixel Cat 像素貓';
-const DESCRIPTION = 'Pixel Cat：一隻住在網頁上的像素貓 Chrome 擴充功能。A pixel-art cat that lives on your web pages.';
+const TITLE = 'Pixel Cat 像素貓｜有貓相伴的工作日常';
+const DESCRIPTION = '讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.';
 
 /** 對整份 HTML 中符合 selector 的元素逐一呼叫 onElement（元素物件只在回呼內有效）。 */
 async function eachElement(html, selector, onElement) {
