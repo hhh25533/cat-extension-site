@@ -743,7 +743,7 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(await check(html)).toContain('CSP_MISSING');
   });
 
-  // 開始標籤的屬性值不是標籤：屬性值內的 "<head " 不得讓 </head> 看起來不早於真正的 <head>（tagSkeleton 必須去掉屬性）
+  // 開始標籤的屬性值不是標籤：屬性值內的 "<head " 不得讓 </head> 看起來不早於真正的 <head>（切標籤時整個開始標籤略過）；本測試不綁引號內的 > 不結束標籤，那由 U7、U8 負責（M45 不由本測試擋）
   test('S1l 屬性值含 "<head " 且真正的 <head> 在 </head> 之後 → CSP_MISSING 與 REFERRER_MISSING', async () => {
     const html = mutate(['<head>', '<meta name="x" content="<head "></head><head>'], ['</head>\n<body>', '<body>']);
     const codes = await check(html);
