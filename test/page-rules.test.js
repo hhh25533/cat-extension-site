@@ -832,4 +832,20 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // <!…> 到第一個 > 為止（與 WHATWG 相同，不辨識引號）：doctype 的未閉合引號 "x> 不得隱藏後面的 </body></body>（M55 靶點，防退化）
+  test('U11 doctype 的未閉合引號 PUBLIC "x> 不隱藏後續標籤（</body> 重複）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<!doctype html>', '<!doctype html PUBLIC "x>'], [BODY_END, '</body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 第二個 <head> 開始標籤：瀏覽器忽略它，其中的 meta 不在 head 裡，整頁不算數（SITE-SPEC §6-1；M56 靶點）
+  test('U12 第二個 <head> 開始標籤（charset 之後的 </head><head>）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<meta charset="utf-8">\n', '<meta charset="utf-8">\n</head><head>\n'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });

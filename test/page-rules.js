@@ -306,7 +306,11 @@ function opensAttrValue(s, from, i) {
 
 // 從 < 的位置切出一個標籤並推入 tokens，回傳下一個掃描位置；<!…> 整段略過，不是標籤名的 < 只前進一格
 function scanTagAt(s, lt, tokens) {
-  if (s[lt + 1] === '!') return skipToTagEnd(s, lt + 1);
+  // 與 WHATWG 相同，<!…> 到第一個 > 為止（不辨識引號）
+  if (s[lt + 1] === '!') {
+    const end = s.indexOf('>', lt + 2);
+    return end === -1 ? s.length : end + 1;
+  }
   const close = s[lt + 1] === '/';
   TAG_NAME.lastIndex = close ? lt + 2 : lt + 1;
   const match = TAG_NAME.exec(s);
@@ -352,6 +356,11 @@ function headMisplaced(tokens) {
   return open === -1 || closes[0] < open;
 }
 
+// <head> 開始標籤超過一次：瀏覽器會忽略第二個 <head>，其中的 meta 不在 head 裡（SITE-SPEC §6-1「文件結構」）
+function headOpenRepeated(tokens) {
+  return tokens.filter((t) => !t.close && t.name === 'head').length > 1;
+}
+
 // </body>：超過一次，或唯一的一個位於第一個 <body> 開始標籤之前（或沒有），或其後的標籤不是空的也不是恰好一個 </html>
 function bodyMisplaced(tokens) {
   const closes = closeIndexes(tokens, 'body');
@@ -367,7 +376,7 @@ function bodyMisplaced(tokens) {
 
 // 文件結構（SITE-SPEC §6-1「文件結構」）：tokens 是 tokenizeTags 的結果；任一條件成立就回傳 true（fail-closed）
 function hasMisplacedEndTag(tokens) {
-  return htmlMisplaced(tokens) || headMisplaced(tokens) || bodyMisplaced(tokens);
+  return htmlMisplaced(tokens) || headMisplaced(tokens) || bodyMisplaced(tokens) || headOpenRepeated(tokens);
 }
 
 // fail-closed：參數不合法就丟 TypeError，不回空清單；kofi 省略時當 false（一般頁，最嚴格）
