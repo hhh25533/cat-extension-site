@@ -606,6 +606,6 @@ describe('page-rules: 全範圍 L3 round2 邊界（SITE-SPEC §6-1）', () => {
 
   // 檔首 UTF-8 BOM（U+FEFF）算文字，即使出現在 head 之前（SITE-SPEC §6-1 的刻意 fail-closed 取捨；M27 證明此測試有效）
   test('H3q 檔首 UTF-8 BOM（U+FEFF，JS 跳脫寫入）→ CSP_MISSING（防退化）', async () => {
-    expect(await check('﻿' + VALID)).toContain('CSP_MISSING');
+    expect(await check('\uFEFF' + VALID)).toContain('CSP_MISSING');
   });
 });
