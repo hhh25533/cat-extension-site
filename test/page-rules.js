@@ -27,13 +27,8 @@ const CLASS_EN = 'l-en';
 const TOGGLE_ID = 'lang-toggle';
 const LINK_FORBIDDEN_CHARS = /[\s\\\u0000-\u001f]/;
 const ANCHOR_HREF = /^#[A-Za-z][A-Za-z0-9_-]*$/;
-// 文件結構（SITE-SPEC §6-1）用的標籤樣式：標籤名之後必須接空白、/ 或 >（<header> 不是 <head>；結束標籤以名稱判斷，</html x> 也算 </html>）
-const HEAD_OPEN = /<head(?=[\s/>])/i;
-const BODY_OPEN = /<body(?=[\s/>])/i;
-const HTML_CLOSE = /<\/html(?=[\s/>])/gi;
-const HEAD_CLOSE = /<\/head(?=[\s/>])/gi;
-const BODY_CLOSE = /<\/body(?=[\s/>])/gi;
-const ONE_HTML_CLOSE = /<\/html(?=[\s/>])[^>]*>/i;
+// 文件結構（SITE-SPEC §6-1）的標籤名：ASCII 字母開頭，到第一個 HTML 空白、/ 或 > 為止（<header> 不是 <head>；</html x> 也算 </html>）
+const TAG_NAME = /[A-Za-z][^\t\n\f\r />]*/y;
 
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -278,49 +273,94 @@ function finishPage(state) {
   if (state.kofi && state.kofiScripts !== 1) state.codes.add('KOFI_SCRIPT');
 }
 
-// 去掉註解、文字與開始標籤的所有屬性後的標籤序列：註解、文字與屬性值裡的 < 不會被當成標籤
+// 去掉註解與文字後的標籤序列（開始標籤的屬性保留，由 tokenizeTags 依引號略過）：註解、文字與屬性值裡的 < 不會被當成標籤
 async function tagSkeleton(html) {
   return new HTMLRewriter()
     .onDocument({ comments: (c) => c.remove(), text: (t) => t.remove() })
-    .on('*', { element: (el) => { for (const [name] of [...el.attributes]) el.removeAttribute(name); } })
     .transform(new Response(html))
     .text();
 }
 
-// 結束標籤之後的骨架：從該標籤的 > 之後開始（結束標籤可能帶屬性）；找不到 > 時從頭算，fail-closed
-function tagsAfter(tags, match) {
-  return tags.slice(tags.indexOf('>', match.index) + 1);
+// 從 from 往後找第一個不在引號內的 >，回傳它之後的位置；找不到回傳 s.length（SITE-SPEC §6-1「文件結構」）
+function skipToTagEnd(s, from) {
+  let quote = null;
+  for (let i = from; i < s.length; i++) {
+    const ch = s[i];
+    if (quote !== null) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '>') {
+      return i + 1;
+    }
+  }
+  return s.length;
 }
 
-// </html>：超過一次，或唯一的一個後面還有標籤
-function htmlCloseMisplaced(tags, closes) {
+// 從 < 的位置切出一個標籤並推入 tokens，回傳下一個掃描位置；<!…> 整段略過，不是標籤名的 < 只前進一格
+function scanTagAt(s, lt, tokens) {
+  if (s[lt + 1] === '!') return skipToTagEnd(s, lt + 1);
+  const close = s[lt + 1] === '/';
+  TAG_NAME.lastIndex = close ? lt + 2 : lt + 1;
+  const match = TAG_NAME.exec(s);
+  if (match === null) return lt + 1;
+  tokens.push({ close, name: match[0].toLowerCase() });
+  return skipToTagEnd(s, TAG_NAME.lastIndex);
+}
+
+// 依序切出標籤（SITE-SPEC §6-1「文件結構」）：只留是否為結束標籤與標籤名，屬性一律忽略；結束標籤以名稱判斷
+function tokenizeTags(skeleton) {
+  const tokens = [];
+  let i = skeleton.indexOf('<');
+  while (i !== -1) {
+    i = scanTagAt(skeleton, i, tokens);
+    i = skeleton.indexOf('<', i);
+  }
+  return tokens;
+}
+
+// 第一個開始標籤的索引，沒有則 -1
+function firstOpenIndex(tokens, name) {
+  return tokens.findIndex((t) => !t.close && t.name === name);
+}
+
+// 所有符合的結束標籤索引
+function closeIndexes(tokens, name) {
+  return tokens.flatMap((t, i) => (t.close && t.name === name ? [i] : []));
+}
+
+// </html>：超過一次，或唯一的一個後面還有任何標籤
+function htmlMisplaced(tokens) {
+  const closes = closeIndexes(tokens, 'html');
   if (closes.length > 1) return true;
-  return closes.length === 1 && tagsAfter(tags, closes[0]).includes('<');
+  return closes.length === 1 && closes[0] < tokens.length - 1;
 }
 
 // </head>：超過一次，或唯一的一個位於第一個 <head> 開始標籤之前（或沒有 <head> 開始標籤）
-function headCloseMisplaced(tags, closes) {
+function headMisplaced(tokens) {
+  const closes = closeIndexes(tokens, 'head');
   if (closes.length > 1) return true;
   if (closes.length === 0) return false;
-  const headOpen = tags.search(HEAD_OPEN);
-  return headOpen === -1 || closes[0].index < headOpen;
+  const open = firstOpenIndex(tokens, 'head');
+  return open === -1 || closes[0] < open;
 }
 
-// </body>：超過一次，或唯一的一個位於第一個 <body> 開始標籤之前，或其後除了一個 </html> 與空白外還有標籤
-function bodyCloseMisplaced(tags, closes) {
+// </body>：超過一次，或唯一的一個位於第一個 <body> 開始標籤之前（或沒有），或其後的標籤不是空的也不是恰好一個 </html>
+function bodyMisplaced(tokens) {
+  const closes = closeIndexes(tokens, 'body');
   if (closes.length > 1) return true;
   if (closes.length === 0) return false;
   const [close] = closes;
-  const bodyOpen = tags.search(BODY_OPEN);
-  if (bodyOpen === -1 || close.index < bodyOpen) return true;
-  return tagsAfter(tags, close).replace(ONE_HTML_CLOSE, '').trim().includes('<');
+  const open = firstOpenIndex(tokens, 'body');
+  if (open === -1 || close < open) return true;
+  const after = tokens.slice(close + 1);
+  const isHtmlClose = after.length === 1 && after[0].close && after[0].name === 'html';
+  return after.length > 0 && !isHtmlClose;
 }
 
-// 文件結構（SITE-SPEC §6-1「文件結構」）：tags 是 tagSkeleton 的結果；任一條件成立就回傳 true（fail-closed）
-function hasMisplacedEndTag(tags) {
-  return htmlCloseMisplaced(tags, [...tags.matchAll(HTML_CLOSE)])
-    || headCloseMisplaced(tags, [...tags.matchAll(HEAD_CLOSE)])
-    || bodyCloseMisplaced(tags, [...tags.matchAll(BODY_CLOSE)]);
+// 文件結構（SITE-SPEC §6-1「文件結構」）：tokens 是 tokenizeTags 的結果；任一條件成立就回傳 true（fail-closed）
+function hasMisplacedEndTag(tokens) {
+  return htmlMisplaced(tokens) || headMisplaced(tokens) || bodyMisplaced(tokens);
 }
 
 // fail-closed：參數不合法就丟 TypeError，不回空清單；kofi 省略時當 false（一般頁，最嚴格）
@@ -328,7 +368,7 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
   if (typeof html !== 'string') throw new TypeError('checkPage: html 必須是字串');
   if (typeof exists !== 'function') throw new TypeError('checkPage: exists 必須是函式');
   if (typeof kofi !== 'boolean') throw new TypeError('checkPage: kofi 必須是布林值');
-  const structureBad = hasMisplacedEndTag(await tagSkeleton(html));
+  const structureBad = hasMisplacedEndTag(tokenizeTags(await tagSkeleton(html)));
   const state = {
     exists,
     kofi,

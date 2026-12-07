@@ -750,4 +750,62 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 依序切標籤：結束標籤屬性值內的 "<head " 不是開始標籤，唯一的 </head> 仍早於真正的 <head>（U1，目前字串搜尋誤認）
+  test('U1 結束標籤屬性值含 "<head "、唯一的 </head> 早於真正的 <head> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '</bogus x="<head "></head><head>'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // <!…> 整段略過：doctype 引號內的 "<head " 不是標籤，前移的 </head> 仍早於真正的 <head>（U2，目前字串搜尋誤認）
+  test('U2 doctype 引號內含 "<head "、</head> 前移到真正的 <head> 之前 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(
+      ['<!doctype html>', '<!doctype html PUBLIC "<head ">'],
+      ['<head>', '</head><head>'],
+      ['</head>\n<body>', '<body>'],
+    );
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // </body> 出現超過一次 → 整頁不算數（M47 靶點）
+  test('U3 </body> 出現兩次（</body></body>）→ CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '</body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 只刪掉 <body> 開始標籤：</body> 之前沒有 <body>，整頁不算數（M48 靶點）
+  test('U4 只刪掉 <body> 開始標籤 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<body>', '']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // <bodyguard> 不是 <body>：標籤名必須完整相等（M46 靶點）
+  test('U5 <body> 改成 <bodyguard> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<body>', '<bodyguard>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // title 的文字不算標籤：文字裡的 </html> 不得被當成結束標籤（M49 靶點）
+  test('U6 <title> 文字含 </html> → []（文字不算標籤）', async () => {
+    const html = mutate(['<title>Fixture</title>', '<title>literal </html></title>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 引號內的 > 不結束標籤：屬性值 "><head " 之後的 </head> 仍早於真正的 <head>（M45 靶點）
+  test('U7 結束標籤屬性值含 "><head "、唯一的 </head> 早於真正的 <head> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '</bogus x="><head "></head><head>'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });
