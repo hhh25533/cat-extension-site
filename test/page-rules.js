@@ -52,18 +52,21 @@ function classesOf(attrs) {
   return (attrs.get('class') ?? '').split(/\s+/);
 }
 
-// CSP meta 只在 <head> 內、不在 <template> 內才算數（SITE-SPEC §6-1）；referrer 不受位置限制
+// 位置規則（SITE-SPEC §6-1、§6-2）：只在 <head> 內、不在 <template> 內、body 開始之前才算數
+function inHeadScope(state) {
+  return state.headDepth > 0 && state.templateDepth === 0 && !state.bodyStarted;
+}
+
+// CSP 與 referrer meta 都套用同一個位置規則；瀏覽器不會套用 head 之外的 meta
 function recordMeta(attrs, state) {
   if (
     lower(attrs.get('http-equiv')) === 'content-security-policy'
     && attrs.get('content') === (state.kofi ? CSP_KOFI : CSP)
-    && state.headDepth > 0
-    && state.templateDepth === 0
-    && !state.bodyStarted
+    && inHeadScope(state)
   ) {
     state.cspSeen = true;
   }
-  if (lower(attrs.get('name')) === 'referrer' && attrs.get('content') === 'no-referrer') {
+  if (lower(attrs.get('name')) === 'referrer' && attrs.get('content') === 'no-referrer' && inHeadScope(state)) {
     state.referrerSeen = true;
   }
 }
@@ -234,6 +237,8 @@ function isValidToggle(toggles) {
 function inspectElement(el, state) {
   const tag = el.tagName;
   const { attrs, hasDuplicate } = attributesOf(el);
+  // </html> 之後的內容一律視為 body 已開始（SITE-SPEC §6-1）
+  if (state.htmlClosed) state.bodyStarted = true;
   // template 內的元素屬於 template 內容，不代表 body 已開始（templateDepth 在 '*' 之前已遞增）
   if (state.templateDepth === 0 && !HEAD_CONTENT_TAGS.has(tag)) state.bodyStarted = true;
   if (hasDuplicate) state.codes.add('DUP_ATTR');
@@ -243,6 +248,7 @@ function inspectElement(el, state) {
 
 // head 內的非空白文字會讓瀏覽器結束 head（SITE-SPEC §6-1）；非空白＝除 HTML 的 ASCII 空白（tab、LF、FF、CR、空格）以外的字元，所以不能用 trim()（它會把 U+00A0 當空白）；title、script、style、noscript、template 的內容不算
 function inspectDocumentText(chunk, state) {
+  if (state.htmlClosed) state.bodyStarted = true;
   if (state.templateDepth === 0 && state.rawTextDepth === 0 && /[^\t\n\f\r ]/.test(chunk.text)) state.bodyStarted = true; // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- 誤報：/[^\t\n\f\r ]/ 只是單一否定字元類，沒有量詞與選擇分支，匹配是線性時間；輸入是 repo 內的 HTML 檔，不是使用者輸入
 }
 
@@ -285,6 +291,7 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     templateDepth: 0,
     rawTextDepth: 0,
     bodyStarted: false,
+    htmlClosed: false,
     ids: new Set(),
     anchorTargets: [],
     zhCount: 0,
@@ -297,6 +304,7 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     .on('head', { element: (el) => trackDepth(el, state, 'headDepth') })
     .on('template', { element: (el) => trackDepth(el, state, 'templateDepth') })
     .on('title, script, style, noscript', { element: (el) => trackDepth(el, state, 'rawTextDepth') })
+    .on('html', { element: (el) => { el.onEndTag(() => { state.htmlClosed = true; }); } })
     .on('*', { element: (el) => inspectElement(el, state) })
     .on('script', { text: (chunk) => inspectScriptText(chunk, state) })
     .onDocument({ text: (chunk) => inspectDocumentText(chunk, state) });

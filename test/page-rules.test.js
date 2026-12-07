@@ -609,3 +609,55 @@ describe('page-rules: 全範圍 L3 round2 邊界（SITE-SPEC §6-1）', () => {
     expect(await check('\uFEFF' + VALID)).toContain('CSP_MISSING');
   });
 });
+
+describe('page-rules: 全範圍 L4 round1 補強（SITE-SPEC §6；AC-S5）', () => {
+  // W1（M28）：referrer 的 content 必須是 no-referrer，其他值不算
+  test('W1 referrer content 改成 unsafe-url → REFERRER_MISSING', async () => {
+    const html = mutate(['content="no-referrer"', 'content="unsafe-url"']);
+    expect(await check(html)).toContain('REFERRER_MISSING');
+  });
+
+  // W2（M29）：無 src 的 script 一律算內嵌程式，即使沒有任何文字
+  test('W2 </body> 前插入 <script></script>（無 src、無內文）→ SCRIPT_INLINE', async () => {
+    const html = mutate([BODY_END, '<script></script>' + BODY_END]);
+    expect(await check(html)).toContain('SCRIPT_INLINE');
+  });
+
+  // W3（M30）：缺 href 的 stylesheet 不得讓檢查器拋例外（fail-closed，回報 RESOURCE_BAD）
+  test('W3 stylesheet link 沒有 href、exists 一律 true → RESOURCE_BAD，且 checkPage 不拋例外', async () => {
+    const html = mutate([' href="assets/style.css"', '']);
+    await expect(check(html, () => true)).resolves.toContain('RESOURCE_BAD');
+  });
+
+  // W4（M31）：空路徑段（雙斜線）即使 exists 為 true 也不合格
+  test('W4 stylesheet href 含空路徑段 assets//style.css、exists 一律 true → RESOURCE_BAD', async () => {
+    const html = mutate(['href="assets/style.css"', 'href="assets//style.css"']);
+    expect(await check(html, () => true)).toContain('RESOURCE_BAD');
+  });
+
+  // W5（M32）：外部網址含反斜線（WHATWG 會把它正規化掉，所以必須看原始字串）
+  test('W5 <a href="https://github.com\\x">（一個反斜線）→ LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://github.com\\x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  // W6（M33）：referrer meta 在 <template> 內，瀏覽器不會套用，不算數（SITE-SPEC §6-2）
+  test('W6 referrer meta 包在 <template> 內（仍在 head 原位）→ REFERRER_MISSING', async () => {
+    const html = mutate([REFERRER_META, '<template>' + REFERRER_META + '</template>']);
+    expect(await check(html)).toContain('REFERRER_MISSING');
+  });
+
+  // W7（M33）：referrer meta 在 <body> 開始之後，瀏覽器不會套用，不算數（SITE-SPEC §6-2）
+  test('W7 referrer meta 移到 <body> 開始之後 → REFERRER_MISSING', async () => {
+    const html = mutate([REFERRER_META + '\n', ''], ['<body>', '<body>\n' + REFERRER_META]);
+    expect(await check(html)).toContain('REFERRER_MISSING');
+  });
+
+  // W8（M34）：</html> 之後的 <head> 不算 head，CSP 與 referrer 都不算數（SITE-SPEC §6-1）
+  test('W8 </html> 之後才出現的 <head> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '</html><head>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+});
