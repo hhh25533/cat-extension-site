@@ -241,6 +241,11 @@ function inspectElement(el, state) {
   checkElement(tag, attrs, state);
 }
 
+// head 內的非空白文字會讓瀏覽器結束 head（SITE-SPEC §6-1）；title、script、style、noscript、template 的內容不算
+function inspectDocumentText(chunk, state) {
+  if (state.templateDepth === 0 && state.rawTextDepth === 0 && chunk.text.trim() !== '') state.bodyStarted = true;
+}
+
 // 進入元素時深度加一，結束標籤時減一；用整數深度計數，巢狀 <template> 結束時才不會提早歸零
 function trackDepth(el, state, key) {
   state[key]++;
@@ -278,6 +283,7 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
     referrerSeen: false,
     headDepth: 0,
     templateDepth: 0,
+    rawTextDepth: 0,
     bodyStarted: false,
     ids: new Set(),
     anchorTargets: [],
@@ -290,8 +296,10 @@ export async function checkPage(html, { exists, kofi = false } = {}) {
   const rewriter = new HTMLRewriter()
     .on('head', { element: (el) => trackDepth(el, state, 'headDepth') })
     .on('template', { element: (el) => trackDepth(el, state, 'templateDepth') })
+    .on('title, script, style, noscript', { element: (el) => trackDepth(el, state, 'rawTextDepth') })
     .on('*', { element: (el) => inspectElement(el, state) })
-    .on('script', { text: (chunk) => inspectScriptText(chunk, state) });
+    .on('script', { text: (chunk) => inspectScriptText(chunk, state) })
+    .onDocument({ text: (chunk) => inspectDocumentText(chunk, state) });
   await rewriter.transform(new Response(html)).text();
   finishPage(state);
   return [...state.codes].sort();

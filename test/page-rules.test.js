@@ -501,3 +501,65 @@ describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2�
     expect(await check(html)).toContain('LINK_BAD');
   });
 });
+
+describe('page-rules: 全範圍 L3 round1 補強（SITE-SPEC §6-1、§6-4、AC-S5）', () => {
+  // head 內的非空白文字會讓瀏覽器結束 head，之後的 CSP meta 不算數（SITE-SPEC §6-1）
+  test('H3h CSP meta 之前有 head 內非空白文字 → CSP_MISSING', async () => {
+    const html = mutate([CSP_META, 'visible text\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // title 的內容不結束 head（防退化）
+  test('H3i <title> 內的文字不結束 head，R0 合規 fixture 仍回傳 []（防退化）', async () => {
+    expect(await check(VALID)).toEqual([]);
+  });
+
+  // noscript 的內容不結束 head（防退化）
+  test('H3j CSP meta 之前有 <noscript>x</noscript> → 不含 CSP_MISSING（防退化）', async () => {
+    const html = mutate([CSP_META, '<noscript>x</noscript>\n' + CSP_META]);
+    expect(await check(html)).not.toContain('CSP_MISSING');
+  });
+
+  // </head> 之後的 CSP meta 不算數（M13 證明此測試有效）
+  test('H3g CSP meta 放在 </head> 與 <body> 之間 → CSP_MISSING', async () => {
+    const html = mutate([CSP_META + '\n', ''], ['</head>\n<body>', '</head>\n' + CSP_META + '\n<body>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // AC-S5：每項保護都有獨立測試，移除任一保護都必須讓它變紅（M14～M20）
+  test('V1 第一個 l-zh 元素的 lang 改成 en → LANG_ATTR', async () => {
+    const html = mutate(['class="l-zh" lang="zh-Hant"', 'class="l-zh" lang="en"']);
+    expect(await check(html)).toContain('LANG_ATTR');
+  });
+
+  test('V2 兩個 h2 的 l-zh／l-en 與 lang 都刪掉 → LANG_PAIR', async () => {
+    const html = mutate(['<h2 class="l-zh" lang="zh-Hant">', '<h2>'], ['<h2 class="l-en" lang="en">', '<h2>']);
+    expect(await check(html)).toContain('LANG_PAIR');
+  });
+
+  test('V3 切換鈕之後再多一個 #lang-toggle 切換鈕 → TOGGLE_MISSING', async () => {
+    const toggle = '<button id="lang-toggle" type="button" hidden>English</button>';
+    const html = mutate([toggle, toggle + '\n' + toggle]);
+    expect(await check(html)).toContain('TOGGLE_MISSING');
+  });
+
+  test('V4 script src 存在檢查回傳非 true 的真值（"yes"）→ SCRIPT_BAD', async () => {
+    const existsAsYes = (p) => (p === 'assets/main.js' ? 'yes' : exists(p));
+    expect(await check(VALID, existsAsYes)).toContain('SCRIPT_BAD');
+  });
+
+  test('V5 stylesheet href 存在檢查回傳非 true 的真值（"yes"）→ RESOURCE_BAD', async () => {
+    const existsAsYes = (p) => (p === 'assets/style.css' ? 'yes' : exists(p));
+    expect(await check(VALID, existsAsYes)).toContain('RESOURCE_BAD');
+  });
+
+  test('V6 <img> 帶 srcset → FORBIDDEN_ATTR', async () => {
+    const html = mutate(['<img src="assets/icon-32.png"', '<img srcset="https://evil.example/x.png 1x" src="assets/icon-32.png"']);
+    expect(await check(html)).toContain('FORBIDDEN_ATTR');
+  });
+
+  test('V7 <main> 帶 formaction → FORBIDDEN_ATTR', async () => {
+    const html = mutate(['<main>', '<main formaction="https://evil.example/">']);
+    expect(await check(html)).toContain('FORBIDDEN_ATTR');
+  });
+});
