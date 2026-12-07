@@ -50,16 +50,16 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 區塊（元素 id） | 中文 | English |
 |---|---|---|
 | 頁首 `header` | 圖示 `assets/icon-128.png`（alt `Pixel Cat`）；標題 `Pixel Cat 像素貓` | 標題 `Pixel Cat` |
-| 標語 | 一隻住在網頁上的像素貓：會走、會呼吸、會說話，還會提醒你休息。 | A pixel-art cat that lives on your web pages: it walks, breathes, talks, and reminds you to take breaks. |
-| 狀態 | Chrome 擴充功能・即將上架 Chrome 線上應用程式商店 | Chrome extension · Coming soon to the Chrome Web Store |
-| `#features` 標題 | 功能 | Features |
-| 功能 1 | **網頁上的貓**：在一般網頁底部走動、坐下、躺下、睡覺，待機時偶爾轉頭看你；游標靠近會跟著走。 | **A cat on the page** – walks along the bottom of ordinary web pages, sits, lies down and sleeps; it occasionally turns to look at you and follows your cursor when you get close. |
-| 功能 2 | **互動**：點一下會撒嬌冒愛心，拖曳可以把牠拎起來、放開會落地；也可以從工具列彈出視窗餵牠吃飯。 | **Interaction** – click for a purr and floating hearts; drag to pick the cat up and release to let it drop. You can also feed it from the toolbar popup. |
-| 功能 3 | **說話**：依你設定的頻率隨機說話，可關閉內建台詞並加入自訂台詞。 | **Talking** – speaks at random at a frequency you choose. Use the built-in lines, your own, or both. |
-| 功能 4 | **換毛色**：內建 indigo／orange／black／cream 四種，也可自訂毛色與肚子色（只換調色盤，不改像素）。 | **Fur colors** – indigo, orange, black or cream, or pick your own fur and belly colors. Only the palette changes; the pixels stay the same. |
-| 功能 5 | **提醒**：久坐伸展、喝水提醒，以及番茄鐘；分頁沒有貓時改用系統通知。 | **Reminders** – stretch and drink-water reminders plus a Pomodoro timer. When a tab has no cat, you get a system notification instead. |
-| 功能 6 | **資源提醒**：目前分頁的 JS 記憶體、DOM 元素數、傳輸量超過你設定的門檻時，貓會告訴你（數字是粗估，不是開發人員工具等級的量測）。 | **Resource alerts** – the cat tells you when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set. Figures are rough estimates, not DevTools-grade measurements. |
-| 功能 7 | **黑名單**：指定網域不顯示貓咪。 | **Blacklist** – choose websites where the cat never shows up. |
+| 標語 | 讓工作的日常，多一點貓的溫柔：牠在網頁上散步、輕輕呼吸、說說話，也提醒專注的你歇一歇。🐱 | A little company for your working day: a pixel cat strolls, breathes and chats on your web pages, with a nudge to take a well-earned break. 🐱 |
+| 狀態 | 準備迎接你的網頁小夥伴・Chrome 擴充功能・即將上架 Chrome 線上應用程式商店 | Your little browsing companion is on the way · Chrome extension · Coming soon to the Chrome Web Store |
+| `#features` 標題 | 把平凡的分頁，變成有貓的日常 | Make room for a little cat in your day |
+| 功能 1 | **陪你忙，也陪你放空**：你忙著工作，牠就在一般網頁底部走走、坐坐，躺下睡個覺；待機時偶爾轉頭看你，游標靠近還會跟著走。💤 | **Company through tasks and daydreams** – while you work, your cat wanders along the bottom of ordinary web pages, sits, lies down and drifts off to sleep. When idle, it occasionally turns to look at you; bring your cursor close and it follows along. 💤 |
+| 功能 2 | **把一點溫柔，留給牠**：點一下，看牠撒嬌冒出愛心；拖曳就能把牠拎起來，放開再落地。也別忘了打開工具列彈出視窗，餵牠吃頓飯。💖 | **A little affection goes a long way** – click for a purr and floating hearts, or drag to scoop your cat up and release to let it land. Open the toolbar popup when you want to treat it to a meal. 💖 |
+| 功能 3 | **讓牠說出你的心裡話**：安靜工作的空檔，讓牠依你設定的頻率隨機說說話；也能關閉內建台詞、加入自訂台詞，把熟悉的句子交給牠。 | **Little words that feel like you** – let your cat break the quiet with random chatter at a frequency you choose. Keep the built-in lines, add your own, or turn the built-in ones off and give it something personal to say. |
+| 功能 4 | **挑一身你喜歡的毛色**：從 indigo／orange／black／cream 四種內建毛色挑個眼緣，或自訂毛色與肚子色，讓網頁角落多一點你的色彩（只換調色盤，不改像素）。🎨 | **Find your favorite coat** – choose indigo, orange, black or cream, or pick your own fur and belly colors for a familiar face in the corner of your page. Only the palette changes; the pixels stay the same. 🎨 |
+| 功能 5 | **照顧貓，也記得照顧自己**：忙起來容易忘了休息，就讓久坐伸展、喝水提醒與番茄鐘陪你找回節奏；分頁沒有貓時，改用系統通知提醒你。💧 | **A small nudge to look after yourself** – deep in a task? Stretch and drink-water reminders, plus a Pomodoro timer, help you make room for a pause. When a tab has no cat, a system notification carries the reminder instead. 💧 |
+| 功能 6 | **分頁的忙碌，牠也會提醒**：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，貓會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。 | **A heads-up for busy tabs** – your cat lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements. |
+| 功能 7 | **留一點不被打擾的空間**：有些網頁想自己靜靜看？把指定網域加入黑名單，貓咪就不會在那裡出現。 | **Some pages are just for you** – want a little space? Add domains to the blacklist and your cat will stay off those sites. |
 | `#privacy` 標題 | 隱私 | Privacy |
 | 擴充功能小標（`h3`，在隱私 1～4 之前） | 擴充功能 | The extension |
 | 隱私 1 | 不發出任何網路請求；沒有分析、廣告或帳號。 | No network requests, no analytics, no ads, no accounts. |
@@ -69,10 +69,10 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 網站小標（`h3`，在隱私 4 之後） | 本網站 | This website |
 | 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The extension itself never connects to Ko-fi or any other site. |
 | 隱私連結（`privacy.html`） | 閱讀完整的隱私權政策 | Read the full privacy policy |
-| `#language` 標題 | 介面語言 | Interface language |
-| 語言說明 | 擴充功能的介面與內建台詞目前是繁體中文；可以在設定頁換成你自己的台詞。 | The extension's interface and built-in cat lines are currently in Traditional Chinese. You can replace the lines with your own on the settings page. |
-| `#support` 標題 | 支持作者 | Support |
-| 支持說明 | 喜歡這隻貓的話，可以在 Ko-fi 請我喝杯咖啡。 | If you enjoy the cat, you can buy me a coffee on Ko-fi. |
+| `#language` 標題 | 熟悉的語言，你自己的台詞 | A familiar voice, with words of your own |
+| 語言說明 | 牠目前用繁體中文與你相伴：擴充功能介面與內建台詞皆為繁體中文。想讓牠說一句你喜歡的話？到設定頁換成自己的台詞就好。 | For now, your cat's interface and built-in lines are in Traditional Chinese. Have a favorite phrase you'd love it to say? Make it your own by replacing the lines on the settings page. |
+| `#support` 標題 | 請創作者喝杯咖啡 | A coffee for the creator |
+| 支持說明 | 如果這隻小貓讓你的日常多了一點笑意，歡迎到 Ko-fi 請我喝杯咖啡。謝謝你，也喜歡這份小小的陪伴。 | If this little cat brings a smile to your day, you can buy me a coffee on Ko-fi. Thank you for giving this small companion a place in your day. |
 | Ko-fi 按鈕（§4.1） | 在 Ko-fi 支持我 | Support me on Ko-fi |
 | 頁尾 `footer` | 連結「隱私權政策」（`privacy.html`）、「問題回報」（`https://github.com/hhh25533/cat-extension-site/issues`）；`© 2026 Pixel Cat` | 連結「Privacy policy」、「Report an issue」 |
 
