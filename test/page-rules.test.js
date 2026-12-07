@@ -862,4 +862,46 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     expect(codes).toContain('CSP_MISSING');
     expect(codes).toContain('REFERRER_MISSING');
   });
+
+  // 未加引號的值裡的 " 只是字元（WHATWG 未加引號值狀態）：<p a=x="> 的 > 結束標籤，兩個 </body> 都必須被看見（V1）
+  test('V1 未加引號的值含 =" → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p a=x="></p></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 未加引號的值裡的 ' 只是字元（與 V1 相同，單引號版本）：<p a=x='> 的 > 結束標籤（V2）
+  test("V2 未加引號的值含 =' → CSP_MISSING 與 REFERRER_MISSING", async () => {
+    const html = mutate([BODY_END, "<p a=x='></p></body></body>"]);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 引號值內的 > 與 </body> 不結束標籤：雙引號、= 之後無空白（防退化；M58 靶點）
+  test('V3 雙引號值內的 > 與 </body> 不結束標籤 → []（防退化）', async () => {
+    const html = mutate([BODY_END, '<p a="normal></body>"></p></body>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // = 與引號之間有 HTML 空白：引號仍開始屬性值（防退化；M59 靶點）
+  test('V4 = 與雙引號之間有空白，引號值內的 > 與 </body> 不結束標籤 → []（防退化）', async () => {
+    const html = mutate([BODY_END, '<p a = "normal></body>"></p></body>']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 單引號值內的 > 與 </body> 不結束標籤（防退化；M62 靶點）
+  test("V5 單引號值內的 > 與 </body> 不結束標籤 → []（防退化）", async () => {
+    const html = mutate([BODY_END, "<p a='x></body>'></p></body>"]);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 屬性名裡的 " 只是字元，不開始引號值：<p "a=x> 的 > 結束標籤，兩個 </body> 都必須被看見（M61 靶點）
+  test('V6 屬性名含 " 只是字元 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate([BODY_END, '<p "a=x></p></body></body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });

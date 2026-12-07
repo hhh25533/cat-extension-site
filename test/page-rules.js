@@ -281,27 +281,53 @@ async function tagSkeleton(html) {
     .text();
 }
 
-// 從 from 往後找第一個不在屬性值引號內的 >，回傳它之後的位置；找不到回傳 s.length（SITE-SPEC §6-1「文件結構」）
-function skipToTagEnd(s, from) {
-  let quote = null;
-  for (let i = from; i < s.length; i++) {
-    const ch = s[i];
-    if (quote !== null) {
-      if (ch === quote) quote = null;
-    } else if ((ch === '"' || ch === "'") && opensAttrValue(s, from, i)) {
-      quote = ch;
-    } else if (ch === '>') {
-      return i + 1;
-    }
+// WHATWG 屬性狀態（SITE-SPEC §6-1）：只在「值之前」遇到的 " 或 ' 才開始引號值；TAG_END 表示這個 > 結束標籤
+const ATTR = Object.freeze({
+  BEFORE_NAME: 'BEFORE_NAME',
+  NAME: 'NAME',
+  AFTER_NAME: 'AFTER_NAME',
+  BEFORE_VALUE: 'BEFORE_VALUE',
+  DQ: 'DQ',
+  SQ: 'SQ',
+  AFTER_QUOTED: 'AFTER_QUOTED',
+  UNQUOTED: 'UNQUOTED',
+  TAG_END: 'TAG_END',
+});
+const HTML_WS = '\t\n\f\r ';
+
+// 一個字元的屬性狀態轉移（WHATWG「attribute name」「before／after attribute value」等狀態）；DQ、SQ 內的 > 只是字元
+// NAME 與 AFTER_NAME、BEFORE_NAME 與 AFTER_QUOTED 的轉移相同，合併成同一個 case
+function nextAttrState(state, ch) {
+  if (state === ATTR.DQ) return ch === '"' ? ATTR.AFTER_QUOTED : ATTR.DQ;
+  if (state === ATTR.SQ) return ch === "'" ? ATTR.AFTER_QUOTED : ATTR.SQ;
+  if (ch === '>') return ATTR.TAG_END;
+  const ws = HTML_WS.includes(ch);
+  switch (state) {
+    case ATTR.BEFORE_NAME:
+    case ATTR.AFTER_QUOTED:
+      return ws || ch === '/' ? ATTR.BEFORE_NAME : ATTR.NAME;
+    case ATTR.NAME:
+    case ATTR.AFTER_NAME:
+      if (ws) return ATTR.AFTER_NAME;
+      if (ch === '/') return ATTR.BEFORE_NAME;
+      return ch === '=' ? ATTR.BEFORE_VALUE : ATTR.NAME;
+    case ATTR.BEFORE_VALUE:
+      if (ws) return ATTR.BEFORE_VALUE;
+      if (ch === '"') return ATTR.DQ;
+      return ch === "'" ? ATTR.SQ : ATTR.UNQUOTED;
+    case ATTR.UNQUOTED:
+      return ws ? ATTR.BEFORE_NAME : ATTR.UNQUOTED;
   }
-  return s.length;
 }
 
-// 引號只有緊接在 = 之後（可略過 HTML 空白）才開始屬性值；其他位置的 " 或 ' 是一般字元，與瀏覽器的 tokenizer 相同
-function opensAttrValue(s, from, i) {
-  let j = i - 1;
-  while (j >= from && '\t\n\f\r '.includes(s[j])) j--;
-  return j >= from && s[j] === '=';
+// 從 from（標籤名結束後的位置）起逐字推進屬性狀態，回傳結束 > 之後的位置；找不到回傳 s.length（SITE-SPEC §6-1「文件結構」，開始與結束標籤共用）
+function skipToTagEnd(s, from) {
+  let state = ATTR.BEFORE_NAME;
+  for (let i = from; i < s.length; i++) {
+    state = nextAttrState(state, s[i]);
+    if (state === ATTR.TAG_END) return i + 1;
+  }
+  return s.length;
 }
 
 // 從 < 的位置切出一個標籤並推入 tokens，回傳下一個掃描位置；<!…> 整段略過，不是標籤名的 < 只前進一格
