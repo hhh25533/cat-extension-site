@@ -526,6 +526,24 @@ describe('page-rules: 全範圍 L3 round1 補強（SITE-SPEC §6-1、§6-4、AC-
     expect(await check(html)).toContain('CSP_MISSING');
   });
 
+  // 非 HTML 空白的 Unicode 字元（U+00A0）也會結束 head；JS 的 trim() 會把它當空白，判定式不得用 trim()（SITE-SPEC §6-1）
+  test('H3k CSP meta 之前有 U+00A0（非 HTML 空白）→ CSP_MISSING', async () => {
+    const html = mutate([CSP_META, ' \n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // title 的文字在 CSP 之前不結束 head（防退化；M21 證明此測試有效）
+  test('H3l CSP meta 緊接在 <title> 之後（title 文字在前）→ []（防退化）', async () => {
+    const html = mutate([CSP_META + '\n', ''], ['<title>Fixture</title>\n', '<title>Fixture</title>\n' + CSP_META + '\n']);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 只有 HTML 的 ASCII 空白（tab、LF、空格）不結束 head（防止判定式改得過寬）
+  test('H3m CSP meta 之前只有 ASCII 空白（tab、LF、空格）→ []（防退化）', async () => {
+    const html = mutate([CSP_META, ' \t\n' + CSP_META]);
+    expect(await check(html)).toEqual([]);
+  });
+
   // AC-S5：每項保護都有獨立測試，移除任一保護都必須讓它變紅（M14～M20）
   test('V1 第一個 l-zh 元素的 lang 改成 en → LANG_ATTR', async () => {
     const html = mutate(['class="l-zh" lang="zh-Hant"', 'class="l-zh" lang="en"']);

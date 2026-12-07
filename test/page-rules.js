@@ -241,9 +241,9 @@ function inspectElement(el, state) {
   checkElement(tag, attrs, state);
 }
 
-// head 內的非空白文字會讓瀏覽器結束 head（SITE-SPEC §6-1）；title、script、style、noscript、template 的內容不算
+// head 內的非空白文字會讓瀏覽器結束 head（SITE-SPEC §6-1）；非空白＝除 HTML 的 ASCII 空白（tab、LF、FF、CR、空格）以外的字元，所以不能用 trim()（它會把 U+00A0 當空白）；title、script、style、noscript、template 的內容不算
 function inspectDocumentText(chunk, state) {
-  if (state.templateDepth === 0 && state.rawTextDepth === 0 && chunk.text.trim() !== '') state.bodyStarted = true;
+  if (state.templateDepth === 0 && state.rawTextDepth === 0 && /[^\t\n\f\r ]/.test(chunk.text)) state.bodyStarted = true; // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- 誤報：/[^\t\n\f\r ]/ 只是單一否定字元類，沒有量詞與選擇分支，匹配是線性時間；輸入是 repo 內的 HTML 檔，不是使用者輸入
 }
 
 // 進入元素時深度加一，結束標籤時減一；用整數深度計數，巢狀 <template> 結束時才不會提早歸零
