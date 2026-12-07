@@ -112,7 +112,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 頁面分兩種：**widget 頁**（`test/page-rules.js` 的 `KOFI_PAGES`，目前只有 `index.html`）與**一般頁**（其他，目前是 `privacy.html`）。檢查器以 `checkPage(html, { exists, kofi })` 區分，`kofi` 省略時當 `false`（一般頁，最嚴格），給了但不是布林值就丟 `TypeError`。
 
 每個頁面都必須：
-1. `<head>` 元素內（不在 `<template>` 裡）有 CSP meta，放在任何 `<script>`、`<link>` 之前，字串必須與單一來源（`test/page-rules.js`）完全相同；不在 `<head>` 內、在 `<template>` 內、出現在 `<body>` 或任何非 head 內容元素（head 內容只有 `html`、`head`、`title`、`meta`、`link`、`script`、`style`、`base`、`noscript`、`template`）之後，或 head 內出現非空白文字（`title`、`script`、`style`、`noscript`、`template` 的內容除外；瀏覽器會因此提早結束 head）之後，或 `</head>` 之後（缺 `</head>` 時也一樣）、或字串不相同，都算沒有（`CSP_MISSING`）：
+1. `<head>` 元素內（不在 `<template>` 裡）有 CSP meta，放在任何 `<script>`、`<link>` 之前，字串必須與單一來源（`test/page-rules.js`）完全相同；不在 `<head>` 內、在 `<template>` 內、出現在 `<body>` 或任何非 head 內容元素（head 內容只有 `html`、`head`、`title`、`meta`、`link`、`script`、`style`、`base`、`noscript`、`template`）之後，或 head 內出現非空白文字（「空白」只指 HTML 的 tab、LF、FF、CR、空格，U+00A0 等都算文字；`title`、`script`、`style`、`noscript`、`template` 的內容除外；瀏覽器會因此提早結束 head）之後，或 `</head>` 之後（缺 `</head>` 時也一樣）、或字串不相同，都算沒有（`CSP_MISSING`）：
    - 一般頁：`CSP` 常數＝`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
    - widget 頁：`CSP_KOFI` 常數＝`default-src 'none'; script-src 'self' https://storage.ko-fi.com/cdn/scripts/overlay-widget.js; style-src 'self' 'unsafe-inline' https://storage.ko-fi.com/cdn/; img-src 'self' https://storage.ko-fi.com/cdn/; frame-src https://ko-fi.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests`
 2. 有 `<meta name="referrer" content="no-referrer">`。
