@@ -27,13 +27,13 @@ const CLASS_EN = 'l-en';
 const TOGGLE_ID = 'lang-toggle';
 const LINK_FORBIDDEN_CHARS = /[\s\\\u0000-\u001f]/;
 const ANCHOR_HREF = /^#[A-Za-z][A-Za-z0-9_-]*$/;
-// 文件結構（SITE-SPEC §6-1）用的標籤樣式；開始標籤要求標籤名結束（<header> 不是 <head>）
+// 文件結構（SITE-SPEC §6-1）用的標籤樣式：標籤名之後必須接空白、/ 或 >（<header> 不是 <head>；結束標籤以名稱判斷，</html x> 也算 </html>）
 const HEAD_OPEN = /<head(?=[\s/>])/i;
 const BODY_OPEN = /<body(?=[\s/>])/i;
-const HTML_CLOSE = /<\/html\s*>/gi;
-const HEAD_CLOSE = /<\/head\s*>/gi;
-const BODY_CLOSE = /<\/body\s*>/gi;
-const ONE_HTML_CLOSE = /<\/html\s*>/i;
+const HTML_CLOSE = /<\/html(?=[\s/>])/gi;
+const HEAD_CLOSE = /<\/head(?=[\s/>])/gi;
+const BODY_CLOSE = /<\/body(?=[\s/>])/gi;
+const ONE_HTML_CLOSE = /<\/html(?=[\s/>])[^>]*>/i;
 
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -278,16 +278,18 @@ function finishPage(state) {
   if (state.kofi && state.kofiScripts !== 1) state.codes.add('KOFI_SCRIPT');
 }
 
-// 去掉註解與文字後的標籤序列：註解與文字內容裡的 < 不會被當成標籤
+// 去掉註解、文字與開始標籤的所有屬性後的標籤序列：註解、文字與屬性值裡的 < 不會被當成標籤
 async function tagSkeleton(html) {
   return new HTMLRewriter()
     .onDocument({ comments: (c) => c.remove(), text: (t) => t.remove() })
+    .on('*', { element: (el) => { for (const [name] of [...el.attributes]) el.removeAttribute(name); } })
     .transform(new Response(html))
     .text();
 }
 
+// 結束標籤之後的骨架：從該標籤的 > 之後開始（結束標籤可能帶屬性）；找不到 > 時從頭算，fail-closed
 function tagsAfter(tags, match) {
-  return tags.slice(match.index + match[0].length);
+  return tags.slice(tags.indexOf('>', match.index) + 1);
 }
 
 // </html>：超過一次，或唯一的一個後面還有標籤

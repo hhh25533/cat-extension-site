@@ -710,4 +710,44 @@ describe('page-rules: 文件結構規則（SITE-SPEC §6-1「文件結構」；�
     const html = mutate([REFERRER_META + '\n', ''], ['</head>\n<body>', '</head>\n' + REFERRER_META + '\n<body>']);
     expect(await check(html)).toContain('REFERRER_MISSING');
   });
+
+  // 唯一的 </head> 位於第一個 <head> 開始標籤之前：單獨驗證「早於」條件（M36 靶點，防退化）
+  test('S1g 唯一的 </head> 在第一個 <head> 之前 → CSP_MISSING', async () => {
+    const html = mutate(['<head>', '</head>\n<head>'], ['</head>\n<body>', '<body>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // template 內的 <header> 不是 <head>：唯一的 </head> 仍在真正的 <head> 之前（M39 靶點，防退化）
+  test('S1h template 內的 <header> 與前置的 </head> → CSP_MISSING（<header> 不是 <head>）', async () => {
+    const html = mutate(['<head>', '<template><header></header></template></head>\n<head>'], ['</head>\n<body>', '<body>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 唯一的 </html> 之後還有標籤、沒有 </body>：單獨驗證 </html> 之後的條件（M42 靶點，防退化）
+  test('S1i 唯一的 </html> 之後還有 <p>、沒有 </body> → CSP_MISSING', async () => {
+    const html = mutate(['</body>\n</html>', '</html>\n<p>x</p>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 結束標籤帶屬性也是 </html>：前置的 </html x> 之後又出現 <html>（SITE-SPEC §6-1「結束標籤以名稱判斷」）
+  test('S1j 前置的 </html x> 之後又出現 <html> → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<html lang="zh-Hant"', '</html x><html lang="zh-Hant"']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
+
+  // 結束標籤帶屬性也是 </body>：</body> 換成 </html x> 後剩下 </html x> 與檔尾 </html> 兩個結束標籤
+  test('S1k </body> 換成 </html x> → CSP_MISSING', async () => {
+    const html = mutate([BODY_END, '</html x>']);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 開始標籤的屬性值不是標籤：屬性值內的 "<head " 不得讓 </head> 看起來不早於真正的 <head>（tagSkeleton 必須去掉屬性）
+  test('S1l 屬性值含 "<head " 且真正的 <head> 在 </head> 之後 → CSP_MISSING 與 REFERRER_MISSING', async () => {
+    const html = mutate(['<head>', '<meta name="x" content="<head "></head><head>'], ['</head>\n<body>', '<body>']);
+    const codes = await check(html);
+    expect(codes).toContain('CSP_MISSING');
+    expect(codes).toContain('REFERRER_MISSING');
+  });
 });
