@@ -581,3 +581,31 @@ describe('page-rules: 全範圍 L3 round1 補強（SITE-SPEC §6-1、§6-4、AC-
     expect(await check(html)).toContain('FORBIDDEN_ATTR');
   });
 });
+
+describe('page-rules: 全範圍 L3 round2 邊界（SITE-SPEC §6-1）', () => {
+  // template 內的文字不結束 head；template 結束後的 CSP meta 仍算數（M24 證明此測試有效）
+  test('H3n <template> 內有文字、CSP meta 在其後（都在 head 內）→ []（防退化）', async () => {
+    const html = mutate([CSP_META, '<template>visible text</template>\n' + CSP_META]);
+    expect(await check(html)).toEqual([]);
+  });
+
+  // 離開 title 後的裸文字結束 head，之後的 CSP meta 不算數（M25 證明此測試有效）
+  test('H3o </title> 之後的裸文字 → CSP_MISSING（防退化）', async () => {
+    const html = mutate(
+      [CSP_META + '\n', ''],
+      ['<title>Fixture</title>\n', '<title>Fixture</title>visible text\n' + CSP_META + '\n'],
+    );
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 字元參照是原始文字，檢查器不解碼，所以 &#32; 算文字（SITE-SPEC §6-1 的刻意 fail-closed 取捨；M26 證明此測試有效）
+  test('H3p CSP meta 之前有字元參照 &#32;（原始文字算文字）→ CSP_MISSING（防退化）', async () => {
+    const html = mutate([CSP_META, '&#32;\n' + CSP_META]);
+    expect(await check(html)).toContain('CSP_MISSING');
+  });
+
+  // 檔首 UTF-8 BOM（U+FEFF）算文字，即使出現在 head 之前（SITE-SPEC §6-1 的刻意 fail-closed 取捨；M27 證明此測試有效）
+  test('H3q 檔首 UTF-8 BOM（U+FEFF，JS 跳脫寫入）→ CSP_MISSING（防退化）', async () => {
+    expect(await check('﻿' + VALID)).toContain('CSP_MISSING');
+  });
+});
