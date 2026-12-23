@@ -14,6 +14,24 @@ const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
 const TITLE = 'Pixel Cat 像素貓｜有貓相伴的工作日常';
 const DESCRIPTION = '讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.';
+// SITE-SPEC §4 表格的付費 1～6（§4.4）與隱私付費註記，逐字
+const PAID_ZH = [
+  '一次性購買，不是訂閱。',
+  '付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。',
+  '換裝置時，用同一組授權碼恢復購買。',
+  '只有你在設定頁操作時，擴充功能才會連到我們的伺服器，而且只送出授權碼。',
+  '付款由 Polar 處理。',
+  '角色圖以 ChatGPT 生成。',
+];
+const PAID_EN = [
+  'A one-time purchase, not a subscription.',
+  'After paying you will get a license key: paste it into the extension\'s settings page, download the character and pick it.',
+  'On another device, the same license key restores your purchase.',
+  'The extension will connect to our server only when you act on the settings page, and will send only the license key.',
+  'Payments are handled by Polar.',
+  'Character artwork is generated with ChatGPT.',
+];
+const PRIVACY_NOTE_ZH = '目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。';
 
 /** 對整份 HTML 中符合 selector 的元素逐一呼叫 onElement（元素物件只在回呼內有效）。 */
 async function eachElement(html, selector, onElement) {
@@ -193,5 +211,57 @@ describe('index.html（雙語說明頁）', () => {
     });
     await rewriter.transform(new Response(readRepoFile('index.html'))).text();
     expect(links.filter((l) => l.rel === 'stylesheet')).toEqual([{ rel: 'stylesheet', href: 'assets/style.css' }]);
+  });
+
+  // X14：AC-S14，main > section 依文件順序為 features、paid-characters、privacy、language、support
+  test('X14 main > section 的 id 依序為 features、paid-characters、privacy、language、support', async () => {
+    const ids = [];
+    await eachElement(readRepoFile('index.html'), 'main > section', (el) => ids.push(el.getAttribute('id')));
+    expect(ids).toEqual(['features', 'paid-characters', 'privacy', 'language', 'support']);
+  });
+
+  // X15：AC-S14，#paid-characters 的兩個 h2 等於 §4 標題，中英付費 li 各恰 6 條且逐字等於付費 1～6
+  test('X15 #paid-characters 的 h2 標題與中英 li 逐字等於 §4（li 各恰 6 條）', async () => {
+    const html = readRepoFile('index.html');
+    expect(await textsOf(html, '#paid-characters h2.l-zh')).toEqual(['付費角色（尚未開賣）']);
+    expect(await textsOf(html, '#paid-characters h2.l-en')).toEqual(['Paid characters (not on sale yet)']);
+    expect(await textsOf(html, '#paid-characters ul.l-zh li')).toEqual(PAID_ZH);
+    expect(await textsOf(html, '#paid-characters ul.l-en li')).toEqual(PAID_EN);
+  });
+
+  // X16：AC-S14，付費區塊恰一個、內無任何 a、無價格字樣；全頁原始碼不含 polar.sh（任何大小寫）
+  test('X16 section#paid-characters 恰一個，區塊內沒有 a、沒有價格字樣，全頁原始碼不含 polar.sh', async () => {
+    const html = readRepoFile('index.html');
+    let sections = 0;
+    await eachElement(html, 'section#paid-characters', () => { sections += 1; });
+    expect(sections).toBe(1);
+    let anchors = 0;
+    await eachElement(html, '#paid-characters a', () => { anchors += 1; });
+    expect(anchors).toBe(0);
+    expect(await textOf(html, '#paid-characters')).not.toMatch(/\$|NT|元/);
+    expect(html.toLowerCase()).not.toContain('polar.sh');
+  });
+
+  // X17：AC-S14，全頁原始碼不含「即將上架」「準備迎接」「coming soon」「on the way」（狀態已改為已上架）
+  test('X17 全頁原始碼不含 即將上架／準備迎接／coming soon／on the way', () => {
+    expect(readRepoFile('index.html')).not.toMatch(/即將上架|準備迎接|coming soon|on the way/i);
+  });
+
+  // X18：AC-S14，全頁原始碼不含人類創作字句（角色圖是 ChatGPT 生成；防退化，寫完即綠，變異 M3 驗證）
+  test('X18 全頁原始碼不含 手繪／手作／原創／親手／hand-drawn／hand-made／hand-crafted／original art', () => {
+    expect(readRepoFile('index.html')).not.toMatch(/手繪|手作|原創|親手|hand[- ]?(drawn|made|crafted)|original art/i);
+  });
+
+  // X19：AC-S14，隱私付費註記是 #privacy 內一對 p，位於兩個 ul 之後、「本網站」小標之前；原有「不發出任何網路請求」清單項目不變
+  test('X19 #privacy 的 h3、ul、p 序列含付費註記一對 p，且原清單第 1 條不變', async () => {
+    const html = readRepoFile('index.html');
+    const order = [];
+    const rewriter = new HTMLRewriter().on('#privacy h3, #privacy ul, #privacy p.l-zh, #privacy p.l-en', {
+      element(el) { order.push(el.tagName); },
+    });
+    await rewriter.transform(new Response(html)).text();
+    expect(order).toEqual(['h3', 'h3', 'ul', 'ul', 'p', 'p', 'h3', 'h3', 'p', 'p']);
+    expect((await textsOf(html, '#privacy p.l-zh'))[0]).toBe(PRIVACY_NOTE_ZH);
+    expect((await textsOf(html, '#privacy ul.l-zh li'))[0]).toBe('不發出任何網路請求；沒有分析、廣告或帳號。');
   });
 });
