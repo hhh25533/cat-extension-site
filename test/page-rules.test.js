@@ -383,7 +383,7 @@ describe('page-rules: Ko-fi widget 頁（SITE-SPEC §6 第 1、3 條）', () => 
     expect(KOFI_SCRIPT_SRC).toBe('https://storage.ko-fi.com/cdn/scripts/overlay-widget.js');
     expect(KOFI_PAGES).toEqual(['index.html']);
     expect(Object.isFrozen(KOFI_PAGES)).toBe(true);
-    expect(EXTERNAL_HOSTS).toEqual(['github.com', 'ko-fi.com']);
+    expect(EXTERNAL_HOSTS).toEqual(['github.com', 'ko-fi.com', 'chromewebstore.google.com']);
     expect(Object.isFrozen(EXTERNAL_HOSTS)).toBe(true);
   });
 });
@@ -489,6 +489,32 @@ describe('page-rules: 全範圍審查補強（SITE-SPEC §6；push-L3-round1 H2�
 
   test('M2b <a href="https://github.com:/x"> 空連接埠 → LINK_BAD', async () => {
     const html = mutate(['<a href="privacy.html">', '<a href="https://github.com:/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  // 商店主機只放行 chromewebstore.google.com 這一個完整主機（SITE-SPEC §6 第 6 條）；子網域、前綴相似主機、母網域與 http 都拒絕
+  test('CW1 <a href="https://chromewebstore.google.com/detail/x"> 完整商店主機 → 不 LINK_BAD', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://chromewebstore.google.com/detail/x">']);
+    expect(await check(html)).not.toContain('LINK_BAD');
+  });
+
+  test('CW2 <a href="http://chromewebstore.google.com/detail/x"> 非 https → LINK_BAD（防退化）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="http://chromewebstore.google.com/detail/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('CW3 <a href="https://chromewebstore.google.com.evil.example/x"> 前綴相似主機 → LINK_BAD（防退化）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://chromewebstore.google.com.evil.example/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('CW4 <a href="https://evil.chromewebstore.google.com/x"> 子網域 → LINK_BAD（防退化，M3 驗證）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://evil.chromewebstore.google.com/x">']);
+    expect(await check(html)).toContain('LINK_BAD');
+  });
+
+  test('CW5 <a href="https://google.com/x"> 母網域 → LINK_BAD（防退化）', async () => {
+    const html = mutate(['<a href="privacy.html">', '<a href="https://google.com/x">']);
     expect(await check(html)).toContain('LINK_BAD');
   });
 

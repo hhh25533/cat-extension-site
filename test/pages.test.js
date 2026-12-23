@@ -38,6 +38,9 @@ const PAID_EN = [
 const PRIVACY_NOTE_ZH = '目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。';
 const PRIVACY_NOTE_EN = 'The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you act on the settings page, and will send only the license key.';
 
+// SITE-SPEC §4 狀態列的商店連結（§4.4）逐字；不加查詢參數
+const STORE_URL = 'https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl';
+
 /** 對整份 HTML 中符合 selector 的元素逐一呼叫 onElement（元素物件只在回呼內有效）。 */
 async function eachElement(html, selector, onElement) {
   await new HTMLRewriter().on(selector, { element: onElement }).transform(new Response(html)).text();
@@ -293,5 +296,24 @@ describe('index.html（雙語說明頁）', () => {
     const noteLangs = [];
     await eachElement(html, '#privacy p.l-zh, #privacy p.l-en', (el) => noteLangs.push(el.getAttribute('class')));
     expect(noteLangs).toEqual(['l-zh', 'l-en', 'l-zh', 'l-en']);
+  });
+
+  // X20：AC-S14，狀態列中英各一個商店連結（a 只有 href，逐字等於 STORE_URL；文字逐字）；全頁商店主機的 a 恰 2 個
+  test('X20 header 狀態列中英各一個商店連結，href 逐字等於 STORE_URL，全頁商店主機連結恰 2 個', async () => {
+    const html = readRepoFile('index.html');
+    const zhLinks = [];
+    await eachElement(html, 'header p.l-zh a', (el) => zhLinks.push(Object.fromEntries([...el.attributes])));
+    const enLinks = [];
+    await eachElement(html, 'header p.l-en a', (el) => enLinks.push(Object.fromEntries([...el.attributes])));
+    expect(zhLinks).toEqual([{ href: STORE_URL }]);
+    expect(enLinks).toEqual([{ href: STORE_URL }]);
+    expect(await textsOf(html, 'header p.l-zh a')).toEqual(['已上架 Chrome 線上應用程式商店']);
+    expect(await textsOf(html, 'header p.l-en a')).toEqual(['Now available in the Chrome Web Store']);
+    const storeHrefs = [];
+    await eachElement(html, 'a', (el) => {
+      const href = el.getAttribute('href');
+      if (hostOf(href) === 'chromewebstore.google.com') storeHrefs.push(href);
+    });
+    expect(storeHrefs).toEqual([STORE_URL, STORE_URL]);
   });
 });
