@@ -14,8 +14,10 @@ const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
 const TITLE = 'Pixel Cat 像素貓｜有貓相伴的工作日常';
 const DESCRIPTION = '讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.';
-// SITE-SPEC §4 表格的付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
-const PAID_INTRO_ZH = 'Pixel Cat 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。';
+// SITE-SPEC §4 表格的付費標題、付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
+const PAID_HEADING_ZH = '付費角色（尚未開賣）';
+const PAID_HEADING_EN = 'Paid characters (not on sale yet)';
+const PAID_INTRO_ZH ='Pixel Cat 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。';
 const PAID_INTRO_EN = 'Pixel Cat itself is free and comes with its cat characters. Characters you can buy separately will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once it is.';
 const PAID_ZH = [
   '一次性購買，不是訂閱。',
@@ -226,8 +228,8 @@ describe('index.html（雙語說明頁）', () => {
   // X15：AC-S14，#paid-characters 的兩個 h2 等於 §4 標題，中英付費 li 各恰 6 條且逐字等於付費 1～6
   test('X15 #paid-characters 的 h2 標題與中英 li 逐字等於 §4（li 各恰 6 條）', async () => {
     const html = readRepoFile('index.html');
-    expect(await textsOf(html, '#paid-characters h2.l-zh')).toEqual(['付費角色（尚未開賣）']);
-    expect(await textsOf(html, '#paid-characters h2.l-en')).toEqual(['Paid characters (not on sale yet)']);
+    expect(await textsOf(html, '#paid-characters h2.l-zh')).toEqual([PAID_HEADING_ZH]);
+    expect(await textsOf(html, '#paid-characters h2.l-en')).toEqual([PAID_HEADING_EN]);
     expect(await textsOf(html, '#paid-characters ul.l-zh li')).toEqual(PAID_ZH);
     expect(await textsOf(html, '#paid-characters ul.l-en li')).toEqual(PAID_EN);
     // 區塊整體結構：直接子元素依序 h2、h2、p、p、ul、ul；兩個 ul 的直接子元素只有 li，共 12 個
@@ -240,6 +242,9 @@ describe('index.html（雙語說明頁）', () => {
     // 付費說明的中英文段落各恰一段，逐字等於 §4（標語互換、文字追加都會紅）
     expect(await textsOf(html, '#paid-characters > p.l-zh')).toEqual([PAID_INTRO_ZH]);
     expect(await textsOf(html, '#paid-characters > p.l-en')).toEqual([PAID_INTRO_EN]);
+    // 區塊的全部可見文字逐字相等（依序：標題中英、付費說明中英、付費 1～6 中、付費 1～6 英，以單一空白串起）：區塊直接文字節點（例如 10 USD）也會紅
+    const blockText = [PAID_HEADING_ZH, PAID_HEADING_EN, PAID_INTRO_ZH, PAID_INTRO_EN, ...PAID_ZH, ...PAID_EN].join(' ');
+    expect(await textsOf(html, '#paid-characters')).toEqual([blockText]);
   });
 
   // X16：AC-S14，付費區塊恰一個、內無任何 a、無價格字樣；全頁原始碼不含 polar.sh（任何大小寫）
@@ -284,5 +289,9 @@ describe('index.html（雙語說明頁）', () => {
     expect(notesEn[0]).toBe(PRIVACY_NOTE_EN);
     expect(notesZh[1]).toMatch(/^這個網站的首頁會從 Ko-fi/);
     expect(notesEn[1]).toMatch(/^This website's home page loads/);
+    // 中英段落的相對順序：#privacy 內 p 依文件順序的語言 class 為 中、英、中、英（英文註記不能移到中文註記之前）
+    const noteLangs = [];
+    await eachElement(html, '#privacy p.l-zh, #privacy p.l-en', (el) => noteLangs.push(el.getAttribute('class')));
+    expect(noteLangs).toEqual(['l-zh', 'l-en', 'l-zh', 'l-en']);
   });
 });
