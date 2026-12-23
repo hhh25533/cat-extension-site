@@ -52,6 +52,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 頁首 `header` | 圖示 `assets/icon-128.png`（alt `Pixel Cat`）；標題 `Pixel Cat 像素貓` | 標題 `Pixel Cat` |
 | 標語 | 讓工作的日常，多一點貓的溫柔：牠在網頁上散步、輕輕呼吸、說說話，也提醒專注的你歇一歇。🐱 | A little company for your working day: a pixel cat strolls, breathes and chats on your web pages, with a nudge to take a well-earned break. 🐱 |
 | 狀態 | 你的網頁小夥伴來了・Chrome 擴充功能・已上架 Chrome 線上應用程式商店 | Your little browsing companion is here · Chrome extension · Now available in the Chrome Web Store |
+| 商店連結（§4.4；連結文字是上一列狀態的最後一段） | 已上架 Chrome 線上應用程式商店 | Now available in the Chrome Web Store |
 | `#features` 標題 | 把平凡的分頁，變成有貓的日常 | Make room for a little cat in your day |
 | 功能 1 | **陪你忙，也陪你放空**：你忙著工作，牠就在一般網頁底部走走、坐坐，躺下睡個覺；待機時偶爾轉頭看你，游標靠近還會跟著走。💤 | **Company through tasks and daydreams** – while you work, your cat wanders along the bottom of ordinary web pages, sits, lies down and drifts off to sleep. When idle, it occasionally turns to look at you; bring your cursor close and it follows along. 💤 |
 | 功能 2 | **把一點溫柔，留給牠**：點一下，看牠撒嬌冒出愛心；拖曳就能把牠拎起來，放開再落地。也別忘了打開工具列彈出視窗，餵牠吃頓飯。💖 | **A little affection goes a long way** – click for a purr and floating hearts, or drag to scoop your cat up and release to let it land. Open the toolbar popup when you want to treat it to a meal. 💖 |
@@ -108,7 +109,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 - `TODO_FILL:` 待填清單：需要使用者之後決定或填寫、本 repo 無法完成的事項，每項一行以 `TODO_FILL:` 開頭（README 以外的檔案不放 `TODO_FILL:`）。
 
 ### 4.4 付費角色區塊與上架狀態（2026-12-23）
-- 擴充功能已上架（使用者 2026-12-23 表示）。商店網址尚未提供：狀態列只寫「已上架」，**不放任何商店連結**，不得猜測或拼湊網址。
+- 擴充功能已上架。商店網址（使用者 2026-12-23 提供，已去掉追蹤參數）：`https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl`。狀態列兩個 `p` 各把「商店連結」列的文字包成 `<a href="…">`，兩個 `href` 都逐字等於這個網址、不帶查詢參數；全頁沒有其他商店連結。和其他外部連結一樣不加 `target`／`rel`（referrer 已由 §6 第 2 條的 meta 關掉）。
 - `section#paid-characters` 放在 `#features` 之後、`#privacy` 之前：一個 `h2`、一個 `p`、一個 `ul`（付費 1～6 依序），都照 §3.1 中英成對。
 - 付費功能尚未開賣：區塊內**沒有任何 `<a>`**，全頁原始碼不含 `polar.sh`（任何大小寫），使用者不能從網站下單。
 - 區塊內不寫價格（不含 `$`、`US$`、`NT$`、「元」），也不加聯絡方式。
@@ -137,7 +138,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 3. 沒有內嵌程式或樣式：`<script>` 一律 `type="module"` 且 `src` 是 `assets/` 底下存在的 `.js`；唯一例外是 widget 頁上**恰好一個**只有 `src="<KOFI_SCRIPT_SRC>"`、沒有其他屬性的 Ko-fi script（§4.2）。一般頁出現 Ko-fi script、或 Ko-fi script 帶其他屬性／網址不完全相同，都是 `SCRIPT_BAD`；widget 頁上合格的 Ko-fi script 不是恰好一個就是 `KOFI_SCRIPT`。任何 `<script>` 有內文都是 `SCRIPT_INLINE`。頁面原始碼沒有 `<style>` 元素、`style` 屬性、任何 `on*` 事件屬性（widget 執行時自己插入的不算頁面原始碼，由 CSP 管）。
 4. 頁面原始碼沒有 `<iframe>`、`<frame>`、`<object>`、`<embed>`、`<form>`、`<base>`；沒有 `target`、`srcdoc`、`srcset`、`formaction` 屬性（`srcset` 會繞過資源路徑檢查、`formaction` 會改變表單送出目標）。（widget 執行時建立的 iframe 由 CSP 的 `frame-src` 管。）
 5. 資源（`<link href>`、`<img src>`）一律是 repo 內存在的相對路徑；不得有 scheme、`//`、開頭 `/`、`..`、反斜線。
-6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機完全等於白名單（`github.com`、`ko-fi.com`）、沒有帳密與連接埠的外部網址（原始 `href` 的主機部分——scheme 之後去掉所有開頭斜線、到第一個 `/`、`?`、`#` 之前——不得出現 `:`，含預設的 `:443`；`https:////github.com:443/` 這類多斜線寫法也一樣）。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
+6. `<a href>` 只允許：本頁存在的 `#id`；`PAGES` 裡的頁面（可帶 `?lang=zh-Hant|en` 與 `#id`）；`https:` 且主機完全等於白名單（`github.com`、`ko-fi.com`、`chromewebstore.google.com`）、沒有帳密與連接埠的外部網址（原始 `href` 的主機部分——scheme 之後去掉所有開頭斜線、到第一個 `/`、`?`、`#` 之前——不得出現 `:`，含預設的 `:443`；`https:////github.com:443/` 這類多斜線寫法也一樣）。`http:`、`javascript:`、`data:`、`mailto:` 一律不允許。
 7. 每個 `<img>` 有非空的 `alt`。
 8. 任何元素都不得有重複的屬性（屬性名不分大小寫；瀏覽器取第一個、檢查器若取最後一個會漏判）→ `DUP_ATTR`。
 
@@ -176,7 +177,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | AC-S11 | `index.html` 恰好有一個 §4.2 的 Ko-fi script 與一個 `assets/main.js` module script；`privacy.html` 恰好一個 script，是 `assets/main.js` module script，沒有 Ko-fi script；兩頁都恰好有一個 `<link rel="stylesheet" href="assets/style.css">`；`assets/main.js` 實際執行時先 `init(window)` 再 `drawKofi(window)`。 |
 | AC-S12 | `README.md` 依 §4.3 說明 Ko-fi 連結、`KOFI_ACCOUNT`、`KOFI_OPTIONS`、隱私權政策同步，並有至少一行 `TODO_FILL:`；`index.html`、`privacy.html`、`assets/` 不含 `TODO_FILL`。 |
 | AC-S13 | repo 衛生：`git ls-files` 列出的文字檔（排除 `.sessions/` 與 `.png`）不含使用者家目錄的絕對路徑（macOS `Users`、Linux `home`、Windows `Users` 三種家目錄前綴）與擴充功能私有 repo 的 GitHub 網址；沒有追蹤 `.env` 開頭的檔。偵測樣式的單一來源是 `test/repo-hygiene.test.js`，以字串拼接定義，讓文件與測試本身不會命中。`.sessions/` 依工作流程規定會進版控、可能含本機路徑，是否公開由使用者決定（session q-003）。 |
-| AC-S14 | `index.html` 依 §4.4：有 `section#paid-characters`，順序在 `#features` 之後、`#privacy` 之前，內容為 §4 表格的付費文案；區塊內沒有 `<a>`、價格字樣；全頁沒有 `polar.sh`、人類創作字句、「即將上架」與「Coming soon」；隱私付費註記是 `#privacy` 內、在兩個 `ul` 之後、「本網站」小標之前的一對 `p`，原有的「不發出任何網路請求」清單項目保留不變。 |
+| AC-S14 | `index.html` 依 §4.4：有 `section#paid-characters`，順序在 `#features` 之後、`#privacy` 之前，內容為 §4 表格的付費文案；區塊內沒有 `<a>`、價格字樣；狀態列中英各有一個 §4.4 的商店連結（全頁恰兩個，`href` 逐字相同）；全頁沒有 `polar.sh`、人類創作字句、「即將上架」與「Coming soon」；隱私付費註記是 `#privacy` 內、在兩個 `ul` 之後、「本網站」小標之前的一對 `p`，原有的「不發出任何網路請求」清單項目保留不變。 |
 
 ## 8. 測試
 - `bun test`（Bun 1.4 內建的 `bun:test` 與 `HTMLRewriter`，不裝任何套件）。

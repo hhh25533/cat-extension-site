@@ -30,7 +30,6 @@ Items only the maintainer can decide or do. Remove each line once it is done.
 - TODO_FILL: 擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`／`.en.md` 是否也要提到「說明網站的首頁會載入 Ko-fi」。本 repo 取不到正本，`privacy.html` 的網站說明尚未與正本同步。
 - TODO_FILL: 部署到 GitHub Pages 後，用瀏覽器確認首頁的 Ko-fi 浮動按鈕會出現、贊助視窗能開啟，且開發人員工具的 Console 沒有 Content-Security-Policy 錯誤（自動測試驗證不到 widget 的實際顯示）。
 - TODO_FILL: 確認 Ko-fi 頁面 https://ko-fi.com/findingfun 已設定完成（頭像、介紹、收款方式）。
-- TODO_FILL: 首頁已寫「已上架 Chrome 線上應用程式商店」但還沒有連結；拿到商店網址後加進 `index.html`（要同時把商店主機加進 `docs/SITE-SPEC.md` §6 與 `test/page-rules.js` 的 `EXTERNAL_HOSTS`）。
 
 ## Development
 
