@@ -309,6 +309,21 @@ describe('index.html（雙語說明頁）', () => {
     expect(enLinks).toEqual([{ href: STORE_URL }]);
     expect(await textsOf(html, 'header p.l-zh a')).toEqual(['已上架 Chrome 線上應用程式商店']);
     expect(await textsOf(html, 'header p.l-en a')).toEqual(['Now available in the Chrome Web Store']);
+    // 連結必須落在狀態列本身（header 第 3、4 個 p，前兩個是標語）；標語段落裡的同樣連結不算
+    const STATUS = [
+      { selector: 'header > p:nth-of-type(3)', cls: 'l-zh', full: '你的網頁小夥伴來了・Chrome 擴充功能・已上架 Chrome 線上應用程式商店', link: '已上架 Chrome 線上應用程式商店' },
+      { selector: 'header > p:nth-of-type(4)', cls: 'l-en', full: 'Your little browsing companion is here · Chrome extension · Now available in the Chrome Web Store', link: 'Now available in the Chrome Web Store' },
+    ];
+    for (const { selector, cls, full, link } of STATUS) {
+      const classes = [];
+      await eachElement(html, selector, (el) => classes.push(el.getAttribute('class')));
+      expect(classes).toEqual([cls]);
+      expect(await textsOf(html, selector)).toEqual([full]);
+      const statusLinks = [];
+      await eachElement(html, `${selector} > a`, (el) => statusLinks.push(Object.fromEntries([...el.attributes])));
+      expect(statusLinks).toEqual([{ href: STORE_URL }]);
+      expect(await textsOf(html, `${selector} > a`)).toEqual([link]);
+    }
     const storeHrefs = [];
     await eachElement(html, 'a', (el) => {
       const href = el.getAttribute('href');
