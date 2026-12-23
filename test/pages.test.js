@@ -17,7 +17,7 @@ const DESCRIPTION = '讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，�
 // SITE-SPEC §4 表格的付費標題、付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
 const PAID_HEADING_ZH = '付費角色（尚未開賣）';
 const PAID_HEADING_EN = 'Paid characters (not on sale yet)';
-const PAID_INTRO_ZH ='Pixel Cat 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。';
+const PAID_INTRO_ZH = 'Pixel Cat 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。';
 const PAID_INTRO_EN = 'Pixel Cat itself is free and comes with its cat characters. Characters you can buy separately will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once it is.';
 const PAID_ZH = [
   '一次性購買，不是訂閱。',
