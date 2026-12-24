@@ -64,7 +64,7 @@ Pixel Roomies 像素室友（舊名 Pixel Cat 像素貓；Chrome 擴充功能）
 | 功能 6 | **分頁的忙碌，牠也會提醒**：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，牠會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。 | **A heads-up for busy tabs** – your pet lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements. |
 | 功能 7 | **留一點不被打擾的空間**：有些網頁想自己靜靜看？把指定網域加入黑名單，動物就不會在那裡出現。 | **Some pages are just for you** – want a little space? Add domains to the blacklist and your pet will stay off those sites. |
 | `#paid-characters` 標題（`h2`） | 付費角色（尚未開賣） | Paid characters (not on sale yet) |
-| 付費說明（`p`） | Pixel Roomies 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下說明開賣後的購買與使用方式。 | Pixel Roomies itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once sales begin. |
+| 付費說明（`p`） | Pixel Roomies 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色。目前尚未開賣，以下說明開賣後的購買與使用方式。 | Pixel Roomies itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later. Nothing is on sale yet; here is how it will work once sales begin. |
 | 付費 1（`li`） | 一次性購買，不是訂閱。 | A one-time purchase, not a subscription. |
 | 付費 2（`li`） | 付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。 | After payment, you will receive a license key. Paste it into the extension's settings page, then download the character and select it. |
 | 付費 3（`li`） | 換裝置時，可用同一組授權碼恢復購買。 | On a new device, use the same license key to restore your purchase. |
@@ -113,7 +113,8 @@ Pixel Roomies 像素室友（舊名 Pixel Cat 像素貓；Chrome 擴充功能）
 ### 4.4 付費角色區塊與上架狀態（2026-12-23）
 - 2026-12-24 使用者決定：0.2.0 改版時保留本區塊（「尚未開賣」的預告），只把區塊內的舊產品名改掉（現行名稱見本文件開頭）。
 - 2026-12-24 使用者決定：產品名改為 Pixel Roomies／像素室友，全站與本文件一起改；「原名／舊名 Pixel Cat」註記保留（商店上架中的是 Pixel Cat）。商店網址、repo 名、網站網址與 `localStorage` 鍵 `pixelcat-site-lang` 不改。
-- 2026-12-24 使用者決定：付費說明改寫成現有五種動物（不再只提貓），並校訂本頁中英文語句；付費條件（一次性購買、授權碼、Polar、シマエナガ、尚未開賣）的意思不變，隱私權政策正本（`privacy.html`）不改。
+- 2026-12-24 使用者決定：付費說明改寫成現有五種動物（不再只提貓），並校訂本頁中英文語句；付費條件（一次性購買、授權碼、Polar、尚未開賣）的意思不變，隱私權政策正本（`privacy.html`）不改。
+- 2026-12-24 使用者決定：付費預告只做一般性說明，全站不點名、不描述、不以圖片或替代文字暗示任何尚未推出的角色。
 - 擴充功能已上架。商店網址（使用者 2026-12-23 提供，已去掉追蹤參數）：`https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl`。狀態列兩個 `p` 各把「商店連結」列的文字包成 `<a href="…">`，兩個 `href` 都逐字等於這個網址、不帶查詢參數；全頁沒有其他商店連結。和其他外部連結一樣不加 `target`／`rel`（referrer 已由 §6 第 2 條的 meta 關掉）。
 - `section#paid-characters` 放在 `#features` 之後、`#privacy` 之前：一個 `h2`、一個 `p`、一個 `ul`（付費 1～6 依序），都照 §3.1 中英成對。
 - 付費功能尚未開賣：區塊內**沒有任何 `<a>`**，全頁原始碼不含 `polar.sh`（任何大小寫），使用者不能從網站下單。
