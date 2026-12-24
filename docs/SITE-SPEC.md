@@ -63,14 +63,23 @@ Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓；Chrome 擴充功能）的
 | 功能 5 | **照顧牠，也記得照顧自己**：忙起來容易忘了休息，就讓久坐伸展、喝水提醒與番茄鐘陪你找回節奏；分頁沒有動物時，改用系統通知提醒你。💧 | **A small nudge to look after yourself** – deep in a task? Stretch and drink-water reminders, plus a Pomodoro timer, help you make room for a pause. When a tab has no pet, a system notification carries the reminder instead. 💧 |
 | 功能 6 | **分頁的忙碌，牠也會提醒**：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，牠會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。 | **A heads-up for busy tabs** – your pet lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements. |
 | 功能 7 | **留一點不被打擾的空間**：有些網頁想自己靜靜看？把指定網域加入黑名單，動物就不會在那裡出現。 | **Some pages are just for you** – want a little space? Add domains to the blacklist and your pet will stay off those sites. |
+| `#paid-characters` 標題（`h2`） | 付費角色（尚未開賣） | Paid characters (not on sale yet) |
+| 付費說明（`p`） | Pixel Pets 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。 | Pixel Pets itself is free and comes with its cat characters. Characters you can buy separately will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once it is. |
+| 付費 1（`li`） | 一次性購買，不是訂閱。 | A one-time purchase, not a subscription. |
+| 付費 2（`li`） | 付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。 | After paying you will get a license key: paste it into the extension's settings page, download the character and pick it. |
+| 付費 3（`li`） | 換裝置時，用同一組授權碼恢復購買。 | On another device, the same license key restores your purchase. |
+| 付費 4（`li`） | 只有你在設定頁操作時，擴充功能才會連到我們的伺服器，而且只送出授權碼。 | The extension will connect to our server only when you act on the settings page, and will send only the license key. |
+| 付費 5（`li`） | 付款由 Polar 處理。 | Payments are handled by Polar. |
+| 付費 6（`li`） | 角色圖以 ChatGPT 生成。 | Character artwork is generated with ChatGPT. |
 | `#privacy` 標題 | 隱私 | Privacy |
 | 擴充功能小標（`h3`，在隱私 1～4 之前） | 擴充功能 | The extension |
 | 隱私 1 | 不發出任何網路請求；沒有分析、廣告或帳號。 | No network requests, no analytics, no ads, no accounts. |
 | 隱私 2 | 設定只存在你的裝置上。 | Settings stay on your device. |
 | 隱私 3 | 只從網頁讀取效能計數與元素數量，不讀網頁文字、表單或 cookie。 | Reads only performance counters and an element count from pages – never page text, forms or cookies. |
 | 隱私 4 | 只申請三個權限：storage、alarms、notifications。 | Asks for only three permissions: storage, alarms, notifications. |
+| 隱私付費註記（`p`，在隱私 1～4 之後、網站小標之前） | 目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。 | The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you act on the settings page, and will send only the license key. |
 | 網站小標（`h3`，在隱私 4 之後） | 本網站 | This website |
-| 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The extension itself never connects to Ko-fi or any other site. |
+| 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。目前版本的擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The current version of the extension never connects to Ko-fi or any other site. |
 | 隱私連結（`privacy.html`） | 閱讀完整的隱私權政策 | Read the full privacy policy |
 | `#language` 標題 | 說你的語言，念你的台詞 | Speaks your language, says your lines |
 | 語言說明 | 擴充功能提供繁體中文與 English 兩種介面，內建台詞也有中英兩套；預設跟隨瀏覽器語言，可以隨時在工具列彈出視窗一鍵切換，或到設定頁選擇。想讓牠說一句你喜歡的話？在設定頁加入自己的台詞就好。 | The extension comes in Traditional Chinese and English, built-in lines included. It follows your browser language by default; switch any time from the toolbar popup or the settings page. Have a favorite phrase you'd love it to say? Add your own lines on the settings page. |
@@ -101,10 +110,14 @@ Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓；Chrome 擴充功能）的
 - 隱私權政策同步規則（§5）。
 - `TODO_FILL:` 待填清單：需要使用者之後決定或填寫、本 repo 無法完成的事項，每項一行以 `TODO_FILL:` 開頭（README 以外的檔案不放 `TODO_FILL:`）。
 
-### 4.4 上架狀態與不含付費內容（2026-12-24 改版）
+### 4.4 付費角色區塊與上架狀態（2026-12-23）
+- 2026-12-24 使用者決定：0.2.0 改版時保留本區塊（「尚未開賣」的預告），只把區塊內的舊產品名改成 Pixel Pets。
 - 擴充功能已上架。商店網址（使用者 2026-12-23 提供，已去掉追蹤參數）：`https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl`。狀態列兩個 `p` 各把「商店連結」列的文字包成 `<a href="…">`，兩個 `href` 都逐字等於這個網址、不帶查詢參數；全頁沒有其他商店連結。和其他外部連結一樣不加 `target`／`rel`（referrer 已由 §6 第 2 條的 meta 關掉）。
-- 擴充功能 0.2.0 沒有任何付費功能：兩個頁面都不得有付費、授權或販售內容（不分大小寫不含 `premium`、`paid`、`polar`、`licens`、`purchase`、`checkout`、`付費`、`購買`、`訂閱`、`授權碼`、`開賣`、`販售`；唯一例外是政策正本的「不販售」，比對式寫 `(?<!不)販售`），也沒有 `section#paid-characters`。2026-12-23 版曾有「付費角色（尚未開賣）」區塊，內容保存在 git 歷史，付費版送審時再放回。
-- 全頁不得出現暗示人類創作的字句（手繪、手作、原創、親手、hand-drawn、hand-made、handmade、hand-crafted、original art）。
+- `section#paid-characters` 放在 `#features` 之後、`#privacy` 之前：一個 `h2`、一個 `p`、一個 `ul`（付費 1～6 依序），都照 §3.1 中英成對。
+- 付費功能尚未開賣：區塊內**沒有任何 `<a>`**，全頁原始碼不含 `polar.sh`（任何大小寫），使用者不能從網站下單。
+- 區塊內不寫價格（不含 `$`、`US$`、`NT$`、「元」），也不加聯絡方式。
+- 角色圖是 ChatGPT 生成、沒有手動修改：全頁不得出現暗示人類創作的字句（手繪、手作、原創、親手、hand-drawn、hand-made、handmade、hand-crafted、original art）。
+- 隱私付費註記與網站說明描述的是**目前版本**不連網；付費功能上線時要同時更新本節、`privacy.html` 與隱私 1（本次不改 `privacy.html`）。
 
 ## 5. `privacy.html` 內容
 - 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-24 版（含 Ko-fi 贊助連結段落，位置在「網路與遠端程式碼」第一段之後，網址以純文字呈現、不是連結）。`privacy.html` 照抄成一對中英 `<article>`（`<article class="l-zh" lang="zh-Hant">` 與 `<article class="l-en" lang="en">` 相鄰，各含完整的一份政策；2026-12-06 起以 article 為配對單位，與現行頁面與 Y6 一致），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
@@ -167,7 +180,7 @@ Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓；Chrome 擴充功能）的
 | AC-S11 | `index.html` 恰好有一個 §4.2 的 Ko-fi script 與一個 `assets/main.js` module script；`privacy.html` 恰好一個 script，是 `assets/main.js` module script，沒有 Ko-fi script；兩頁都恰好有一個 `<link rel="stylesheet" href="assets/style.css">`；`assets/main.js` 實際執行時先 `init(window)` 再 `drawKofi(window)`。 |
 | AC-S12 | `README.md` 依 §4.3 說明 Ko-fi 連結、`KOFI_ACCOUNT`、`KOFI_OPTIONS`、隱私權政策同步，並有至少一行 `TODO_FILL:`；`index.html`、`privacy.html`、`assets/` 不含 `TODO_FILL`。 |
 | AC-S13 | repo 衛生：`git ls-files` 列出的文字檔（排除 `.sessions/` 與 `.png`）不含使用者家目錄的絕對路徑（macOS `Users`、Linux `home`、Windows `Users` 三種家目錄前綴）與擴充功能私有 repo 的 GitHub 網址；沒有追蹤 `.env` 開頭的檔。偵測樣式的單一來源是 `test/repo-hygiene.test.js`，以字串拼接定義，讓文件與測試本身不會命中。`.sessions/` 依工作流程規定會進版控、可能含本機路徑，是否公開由使用者決定（session q-003）。 |
-| AC-S14 | `index.html` 依 §4.4：`main > section` 依序為 `features`、`privacy`、`language`、`support`；狀態列中英各有一個 §4.4 的商店連結（全頁恰兩個，`href` 逐字相同）；兩個頁面都沒有 §4.4 列的付費字樣；全頁沒有人類創作字句、「即將上架」與「Coming soon」；`#privacy` 內依序是兩個 `h3`（擴充功能小標中英）、兩個 `ul`、兩個 `h3`（本網站中英）、一對 `p`（網站說明）。 |
+| AC-S14 | `index.html` 依 §4.4：有 `section#paid-characters`，順序在 `#features` 之後、`#privacy` 之前，內容為 §4 表格的付費文案；區塊內沒有 `<a>`、價格字樣；狀態列中英各有一個 §4.4 的商店連結（全頁恰兩個，`href` 逐字相同）；全頁沒有 `polar.sh`、人類創作字句、「即將上架」與「Coming soon」；隱私付費註記是 `#privacy` 內、在兩個 `ul` 之後、「本網站」小標之前的一對 `p`，原有的「不發出任何網路請求」清單項目保留不變。 |
 
 ## 8. 測試
 - `bun test`（Bun 1.4 內建的 `bun:test` 與 `HTMLRewriter`，不裝任何套件）。
