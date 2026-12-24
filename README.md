@@ -1,8 +1,8 @@
-# Pixel Pets – website
+# Pixel Roomies – website
 
-Public help page and privacy policy for the Pixel Pets (formerly Pixel Cat) Chrome extension. The site is published with GitHub Pages at https://hhh25533.github.io/cat-extension-site/. The extension's source code is not in this repository.
+Public help page and privacy policy for the Pixel Roomies (formerly Pixel Cat) Chrome extension. The site is published with GitHub Pages at https://hhh25533.github.io/cat-extension-site/. The extension's source code is not in this repository.
 
-中文：Pixel Pets 像素寵物（舊名 Pixel Cat）Chrome 擴充功能的公開說明頁與隱私權政策，以 GitHub Pages 發佈於上述網址；擴充功能原始碼不在這個 repo。
+中文：Pixel Roomies 像素室友（舊名 Pixel Cat）Chrome 擴充功能的公開說明頁與隱私權政策，以 GitHub Pages 發佈於上述網址；擴充功能原始碼不在這個 repo。
 
 ## Ko-fi link and widget
 

@@ -1,4 +1,4 @@
-# Pixel Pets 公開說明頁 — 審查用專案事實
+# Pixel Roomies 公開說明頁 — 審查用專案事實
 
 GitHub Pages 靜態網站（純 HTML／CSS／原生 JS ES module），從 repo 根目錄發佈。沒有建置步驟、沒有伺服器、沒有資料庫、沒有任何 npm 依賴。測試用 Bun 1.4 內建的 `bun:test` 與 `HTMLRewriter`。
 
