@@ -12,8 +12,8 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', '
 const HIDE_ZH = /html\[data-lang="en"\]\s+\.l-zh\s*\{\s*display:\s*none;?\s*\}/;
 const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s*\}/;
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
-const TITLE = 'Pixel Cat 像素貓｜有貓相伴的工作日常';
-const DESCRIPTION = '讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.';
+const TITLE = 'Pixel Pets 像素寵物｜有牠相伴的工作日常';
+const DESCRIPTION = '讓 Pixel Pets 像素寵物 Chrome 擴充功能陪你工作：貓、柴犬、兔子、史萊姆或會飛的鸚鵡在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with pixel pets that keep you company and nudge you to take a break.';
 // SITE-SPEC §4 表格的付費標題、付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
 const PAID_HEADING_ZH = '付費角色（尚未開賣）';
 const PAID_HEADING_EN = 'Paid characters (not on sale yet)';

@@ -12,10 +12,10 @@ const README = 'README.md';
 const TEXT = JSON.parse(readRepoFile('test/fixtures/privacy-text.json'));
 const ISSUES_URL = 'https://github.com/hhh25533/cat-extension-site/issues';
 // SITE-SPEC §5「網站說明」的中英文案（逐字）
-const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
-const NOTICE_EN = "This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
+const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Pets 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
+const NOTICE_EN = "This privacy policy covers the Pixel Pets extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
 // SITE-SPEC §5 的 <title> 逐字（en dash 是 U+2013）
-const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Cat 像素貓';
+const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Pets 像素寵物';
 
 describe('privacy.html（隱私權政策）', () => {
   // Y1：AC-S4、AC-S6，privacy.html 通過檢查器全部規則（含雙語成對、lang 與 class 一致）
@@ -23,11 +23,11 @@ describe('privacy.html（隱私權政策）', () => {
     expect(await checkPage(readRepoFile(PAGE), { exists })).toEqual([]);
   });
 
-  // Y2：AC-S8，正本的中英文字串逐字出現（fixture 共 74 個；不得刪減 fixture 來讓測試變綠）
+  // Y2：AC-S8，正本的中英文字串逐字出現（fixture 共 76 個；不得刪減 fixture 來讓測試變綠）
   test('Y2 pageText 含 privacy-text.json 的每一個中英文字串', async () => {
     const text = await pageText(readRepoFile(PAGE));
     const all = [...TEXT.zh, ...TEXT.en];
-    expect(all.length).toBe(74);
+    expect(all.length).toBe(76);
     for (const s of all) expect(text).toContain(s);
   });
 
