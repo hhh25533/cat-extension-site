@@ -103,7 +103,7 @@ Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓；Chrome 擴充功能）的
 
 ### 4.4 上架狀態與不含付費內容（2026-12-24 改版）
 - 擴充功能已上架。商店網址（使用者 2026-12-23 提供，已去掉追蹤參數）：`https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl`。狀態列兩個 `p` 各把「商店連結」列的文字包成 `<a href="…">`，兩個 `href` 都逐字等於這個網址、不帶查詢參數；全頁沒有其他商店連結。和其他外部連結一樣不加 `target`／`rel`（referrer 已由 §6 第 2 條的 meta 關掉）。
-- 擴充功能 0.2.0 沒有任何付費功能：兩個頁面都不得有付費、授權或販售內容（不分大小寫不含 `premium`、`paid`、`polar`、`licens`、`purchase`、`checkout`、`付費`、`購買`、`訂閱`、`授權碼`、`販售`），也沒有 `section#paid-characters`。2026-12-23 版曾有「付費角色（尚未開賣）」區塊，內容保存在 git 歷史，付費版送審時再放回。
+- 擴充功能 0.2.0 沒有任何付費功能：兩個頁面都不得有付費、授權或販售內容（不分大小寫不含 `premium`、`paid`、`polar`、`licens`、`purchase`、`checkout`、`付費`、`購買`、`訂閱`、`授權碼`、`開賣`；不列「販售」，因為政策正本寫「不販售…任何個人資料」），也沒有 `section#paid-characters`。2026-12-23 版曾有「付費角色（尚未開賣）」區塊，內容保存在 git 歷史，付費版送審時再放回。
 - 全頁不得出現暗示人類創作的字句（手繪、手作、原創、親手、hand-drawn、hand-made、handmade、hand-crafted、original art）。
 
 ## 5. `privacy.html` 內容
