@@ -14,6 +14,29 @@ const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
 const TITLE = 'Pixel Pets 像素寵物｜有牠相伴的工作日常';
 const DESCRIPTION = '讓 Pixel Pets 像素寵物 Chrome 擴充功能陪你工作：貓、柴犬、兔子、史萊姆或會飛的鸚鵡在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with pixel pets that keep you company and nudge you to take a break.';
+// SITE-SPEC §4 表格的付費標題、付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
+const PAID_HEADING_ZH = '付費角色（尚未開賣）';
+const PAID_HEADING_EN = 'Paid characters (not on sale yet)';
+const PAID_INTRO_ZH = 'Pixel Pets 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。';
+const PAID_INTRO_EN = 'Pixel Pets itself is free and comes with its cat characters. Characters you can buy separately will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once it is.';
+const PAID_ZH = [
+  '一次性購買，不是訂閱。',
+  '付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。',
+  '換裝置時，用同一組授權碼恢復購買。',
+  '只有你在設定頁操作時，擴充功能才會連到我們的伺服器，而且只送出授權碼。',
+  '付款由 Polar 處理。',
+  '角色圖以 ChatGPT 生成。',
+];
+const PAID_EN = [
+  'A one-time purchase, not a subscription.',
+  'After paying you will get a license key: paste it into the extension\'s settings page, download the character and pick it.',
+  'On another device, the same license key restores your purchase.',
+  'The extension will connect to our server only when you act on the settings page, and will send only the license key.',
+  'Payments are handled by Polar.',
+  'Character artwork is generated with ChatGPT.',
+];
+const PRIVACY_NOTE_ZH = '目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。';
+const PRIVACY_NOTE_EN = 'The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you act on the settings page, and will send only the license key.';
 // SITE-SPEC §4 #features 清單的 9 條（功能 A、功能 B、功能 1～7，順序同清單；去掉粗體標記，逐字）
 const FEATURES_ZH = [
   '五種小夥伴，任你挑：貓、柴犬、兔子、史萊姆、鸚鵡，在工具列彈出視窗或設定頁選擇，換了立即生效。',
@@ -236,22 +259,46 @@ describe('index.html（雙語說明頁）', () => {
     expect(links.filter((l) => l.rel === 'stylesheet')).toEqual([{ rel: 'stylesheet', href: 'assets/style.css' }]);
   });
 
-  // X14：AC-S14，main > section 依文件順序為 features、privacy、language、support（0.2.0 無付費區塊）
-  test('X14 main > section 的 id 依序為 features、privacy、language、support', async () => {
+  // X14：AC-S14，main > section 依文件順序為 features、paid-characters、privacy、language、support
+  test('X14 main > section 的 id 依序為 features、paid-characters、privacy、language、support', async () => {
     const ids = [];
     await eachElement(readRepoFile('index.html'), 'main > section', (el) => ids.push(el.getAttribute('id')));
-    expect(ids).toEqual(['features', 'privacy', 'language', 'support']);
+    expect(ids).toEqual(['features', 'paid-characters', 'privacy', 'language', 'support']);
   });
 
-  // X15：AC-S14，兩個頁面原始碼都不含付費字樣（不分大小寫），index.html 沒有 section#paid-characters
-  test('X15 兩個頁面沒有付費內容（AC-S14）', async () => {
-    const PAID_WORDS = /premium|paid|polar|licens|purchase|checkout|付費|購買|訂閱|授權碼|開賣|(?<!不)販售/gi;
-    for (const f of ['index.html', 'privacy.html']) {
-      expect(readRepoFile(f).match(PAID_WORDS) ?? []).toEqual([]);
-    }
+  // X15：AC-S14，#paid-characters 的兩個 h2 等於 §4 標題，中英付費 li 各恰 6 條且逐字等於付費 1～6
+  test('X15 #paid-characters 的 h2 標題與中英 li 逐字等於 §4（li 各恰 6 條）', async () => {
+    const html = readRepoFile('index.html');
+    expect(await textsOf(html, '#paid-characters h2.l-zh')).toEqual([PAID_HEADING_ZH]);
+    expect(await textsOf(html, '#paid-characters h2.l-en')).toEqual([PAID_HEADING_EN]);
+    expect(await textsOf(html, '#paid-characters ul.l-zh li')).toEqual(PAID_ZH);
+    expect(await textsOf(html, '#paid-characters ul.l-en li')).toEqual(PAID_EN);
+    // 區塊整體結構：直接子元素依序 h2、h2、p、p、ul、ul；兩個 ul 的直接子元素只有 li，共 12 個
+    const blockTags = [];
+    await eachElement(html, '#paid-characters > *', (el) => blockTags.push(el.tagName));
+    expect(blockTags).toEqual(['h2', 'h2', 'p', 'p', 'ul', 'ul']);
+    const listTags = [];
+    await eachElement(html, '#paid-characters ul > *', (el) => listTags.push(el.tagName));
+    expect(listTags).toEqual(Array(12).fill('li'));
+    // 付費說明的中英文段落各恰一段，逐字等於 §4（標語互換、文字追加都會紅）
+    expect(await textsOf(html, '#paid-characters > p.l-zh')).toEqual([PAID_INTRO_ZH]);
+    expect(await textsOf(html, '#paid-characters > p.l-en')).toEqual([PAID_INTRO_EN]);
+    // 區塊的全部可見文字逐字相等（依序：標題中英、付費說明中英、付費 1～6 中、付費 1～6 英，以單一空白串起）：區塊直接文字節點（例如 10 USD）也會紅
+    const blockText = [PAID_HEADING_ZH, PAID_HEADING_EN, PAID_INTRO_ZH, PAID_INTRO_EN, ...PAID_ZH, ...PAID_EN].join(' ');
+    expect(await textsOf(html, '#paid-characters')).toEqual([blockText]);
+  });
+
+  // X16：AC-S14，付費區塊恰一個、內無任何 a、無價格字樣；全頁原始碼不含 polar.sh（任何大小寫）
+  test('X16 section#paid-characters 恰一個，區塊內沒有 a、沒有價格字樣，全頁原始碼不含 polar.sh', async () => {
+    const html = readRepoFile('index.html');
     let sections = 0;
-    await eachElement(readRepoFile('index.html'), 'section#paid-characters', () => { sections += 1; });
-    expect(sections).toBe(0);
+    await eachElement(html, 'section#paid-characters', () => { sections += 1; });
+    expect(sections).toBe(1);
+    let anchors = 0;
+    await eachElement(html, '#paid-characters a', () => { anchors += 1; });
+    expect(anchors).toBe(0);
+    expect(await textOf(html, '#paid-characters')).not.toMatch(/\$|NT|元/);
+    expect(html.toLowerCase()).not.toContain('polar.sh');
   });
 
   // X17：AC-S14，兩個頁面原始碼都不含「即將上架」「準備迎接」「coming soon」「on the way」（狀態已改為已上架）
@@ -268,26 +315,29 @@ describe('index.html（雙語說明頁）', () => {
     }
   });
 
-  // X19：AC-S14，#privacy 的 h3、ul、p 序列沒有付費註記：兩個 ul 之後是「本網站」小標與一對網站說明 p；原有「不發出任何網路請求」清單項目不變
-  test('X19 #privacy 的 h3、ul、p 序列沒有付費註記，且原清單第 1 條不變', async () => {
+  // X19：AC-S14，隱私付費註記是 #privacy 內一對 p，位於兩個 ul 之後、「本網站」小標之前；原有「不發出任何網路請求」清單項目不變
+  test('X19 #privacy 的 h3、ul、p 序列含付費註記一對 p，且原清單第 1 條不變', async () => {
     const html = readRepoFile('index.html');
     const order = [];
     const rewriter = new HTMLRewriter().on('#privacy h3, #privacy ul, #privacy p.l-zh, #privacy p.l-en', {
       element(el) { order.push(el.tagName); },
     });
     await rewriter.transform(new Response(html)).text();
-    expect(order).toEqual(['h3', 'h3', 'ul', 'ul', 'h3', 'h3', 'p', 'p']);
+    expect(order).toEqual(['h3', 'h3', 'ul', 'ul', 'p', 'p', 'h3', 'h3', 'p', 'p']);
+    expect((await textsOf(html, '#privacy p.l-zh'))[0]).toBe(PRIVACY_NOTE_ZH);
     expect((await textsOf(html, '#privacy ul.l-zh li'))[0]).toBe('不發出任何網路請求；沒有分析、廣告或帳號。');
-    // 中英網站說明 p 各恰 1 條，依文件順序為 中、英
+    // 中英 p 各恰 2 條：第 1 條是隱私付費註記（中英逐字），第 2 條是原有的網站說明（位置不能被互換）
     const notesZh = await textsOf(html, '#privacy p.l-zh');
     const notesEn = await textsOf(html, '#privacy p.l-en');
-    expect(notesZh.length).toBe(1);
-    expect(notesEn.length).toBe(1);
-    expect(notesZh[0]).toMatch(/^這個網站的首頁會從 Ko-fi/);
-    expect(notesEn[0]).toMatch(/^This website's home page loads/);
+    expect(notesZh.length).toBe(2);
+    expect(notesEn.length).toBe(2);
+    expect(notesEn[0]).toBe(PRIVACY_NOTE_EN);
+    expect(notesZh[1]).toMatch(/^這個網站的首頁會從 Ko-fi/);
+    expect(notesEn[1]).toMatch(/^This website's home page loads/);
+    // 中英段落的相對順序：#privacy 內 p 依文件順序的語言 class 為 中、英、中、英（英文註記不能移到中文註記之前）
     const noteLangs = [];
     await eachElement(html, '#privacy p.l-zh, #privacy p.l-en', (el) => noteLangs.push(el.getAttribute('class')));
-    expect(noteLangs).toEqual(['l-zh', 'l-en']);
+    expect(noteLangs).toEqual(['l-zh', 'l-en', 'l-zh', 'l-en']);
   });
 
   // X20：AC-S14，狀態列中英各一個商店連結（a 只有 href，逐字等於 STORE_URL；文字逐字）；全頁商店主機的 a 恰 2 個
