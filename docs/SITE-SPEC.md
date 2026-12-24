@@ -1,6 +1,6 @@
-# Pixel Cat 公開說明頁 — 規格
+# Pixel Pets 公開說明頁 — 規格
 
-Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策頁，以 GitHub Pages 從本 repo 根目錄發佈。
+Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓；Chrome 擴充功能）的公開說明頁與隱私權政策頁，以 GitHub Pages 從本 repo 根目錄發佈。
 
 - 網址（發佈後）：`https://hhh25533.github.io/cat-extension-site/`、`https://hhh25533.github.io/cat-extension-site/privacy.html`
 - 擴充功能原始碼不公開；本 repo **只放**說明頁、隱私權政策頁、圖示與檢查這些頁面的測試。不得放原始碼、建置腳本、機密或任何 `.env`。
@@ -31,7 +31,7 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 
 ### 3.1 標記
 - `<html lang="zh-Hant" data-lang="zh-Hant">`（沒有 JS 時顯示中文）。
-- 每段要給使用者看的文字都寫成一對：中文元素帶 `class="l-zh" lang="zh-Hant"`，英文元素帶 `class="l-en" lang="en"`，兩個元素同標籤、相鄰。與語言無關的文字（例如 `Pixel Cat`、`©`）不必成對。
+- 每段要給使用者看的文字都寫成一對：中文元素帶 `class="l-zh" lang="zh-Hant"`，英文元素帶 `class="l-en" lang="en"`，兩個元素同標籤、相鄰。與語言無關的文字（例如 `Pixel Pets`、`©`）不必成對。
 - `assets/style.css` 必須有：`html[data-lang="en"] .l-zh` 與 `html[data-lang="zh-Hant"] .l-en` 兩條規則都是 `display: none`。
 - 切換鈕：`<button id="lang-toggle" type="button" hidden>English</button>`，放在頁首。沒有 JS 時保持隱藏。
 
@@ -45,22 +45,24 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 
 ## 4. `index.html` 內容（文案是正本，照抄）
 
-`<title>`：`Pixel Cat 像素貓｜有貓相伴的工作日常`。`<meta name="description" content="讓 Pixel Cat 像素貓 Chrome 擴充功能陪你工作，在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with a pixel cat that keeps you company and nudges you to take a break.">`。favicon `assets/icon-32.png`。
+`<title>`：`Pixel Pets 像素寵物｜有牠相伴的工作日常`。`<meta name="description" content="讓 Pixel Pets 像素寵物 Chrome 擴充功能陪你工作：貓、柴犬、兔子、史萊姆或會飛的鸚鵡在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with pixel pets that keep you company and nudge you to take a break.">`。favicon `assets/icon-32.png`。
 
 | 區塊（元素 id） | 中文 | English |
 |---|---|---|
-| 頁首 `header` | 圖示 `assets/icon-128.png`（alt `Pixel Cat`）；標題 `Pixel Cat 像素貓` | 標題 `Pixel Cat` |
-| 標語 | 讓工作的日常，多一點貓的溫柔：牠在網頁上散步、輕輕呼吸、說說話，也提醒專注的你歇一歇。🐱 | A little company for your working day: a pixel cat strolls, breathes and chats on your web pages, with a nudge to take a well-earned break. 🐱 |
+| 頁首 `header` | 圖示 `assets/icon-128.png`（alt `Pixel Pets`）；標題 `Pixel Pets 像素寵物` | 標題 `Pixel Pets` |
+| 標語 | 讓工作的日常，多一點小夥伴的溫柔：貓、柴犬、兔子、史萊姆或鸚鵡在網頁上散步、輕輕呼吸、說說話，也提醒專注的你歇一歇。🐾 | A little company for your working day: a pixel cat, Shiba Inu, rabbit, slime or parrot strolls, breathes and chats on your web pages, with a nudge to take a well-earned break. 🐾 |
 | 狀態 | 你的網頁小夥伴來了・Chrome 擴充功能・已上架 Chrome 線上應用程式商店 | Your little browsing companion is here · Chrome extension · Now available in the Chrome Web Store |
 | 商店連結（§4.4；連結文字是上一列狀態的最後一段） | 已上架 Chrome 線上應用程式商店 | Now available in the Chrome Web Store |
-| `#features` 標題 | 把平凡的分頁，變成有貓的日常 | Make room for a little cat in your day |
-| 功能 1 | **陪你忙，也陪你放空**：你忙著工作，牠就在一般網頁底部走走、坐坐，躺下睡個覺；待機時偶爾轉頭看你，游標靠近還會跟著走。💤 | **Company through tasks and daydreams** – while you work, your cat wanders along the bottom of ordinary web pages, sits, lies down and drifts off to sleep. When idle, it occasionally turns to look at you; bring your cursor close and it follows along. 💤 |
-| 功能 2 | **把一點溫柔，留給牠**：點一下，看牠撒嬌冒出愛心；拖曳就能把牠拎起來，放開再落地。也別忘了打開工具列彈出視窗，餵牠吃頓飯。💖 | **A little affection goes a long way** – click for a purr and floating hearts, or drag to scoop your cat up and release to let it land. Open the toolbar popup when you want to treat it to a meal. 💖 |
-| 功能 3 | **讓牠說出你的心裡話**：安靜工作的空檔，讓牠依你設定的頻率隨機說說話；也能關閉內建台詞、加入自訂台詞，把熟悉的句子交給牠。 | **Little words that feel like you** – let your cat break the quiet with random chatter at a frequency you choose. Keep the built-in lines, add your own, or turn the built-in ones off and give it something personal to say. |
-| 功能 4 | **挑一身你喜歡的毛色**：從 indigo／orange／black／cream 四種內建毛色挑個眼緣，或自訂毛色與肚子色，讓網頁角落多一點你的色彩（只換調色盤，不改像素）。🎨 | **Find your favorite coat** – choose indigo, orange, black or cream, or pick your own fur and belly colors for a familiar face in the corner of your page. Only the palette changes; the pixels stay the same. 🎨 |
-| 功能 5 | **照顧貓，也記得照顧自己**：忙起來容易忘了休息，就讓久坐伸展、喝水提醒與番茄鐘陪你找回節奏；分頁沒有貓時，改用系統通知提醒你。💧 | **A small nudge to look after yourself** – deep in a task? Stretch and drink-water reminders, plus a Pomodoro timer, help you make room for a pause. When a tab has no cat, a system notification carries the reminder instead. 💧 |
-| 功能 6 | **分頁的忙碌，牠也會提醒**：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，貓會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。 | **A heads-up for busy tabs** – your cat lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements. |
-| 功能 7 | **留一點不被打擾的空間**：有些網頁想自己靜靜看？把指定網域加入黑名單，貓咪就不會在那裡出現。 | **Some pages are just for you** – want a little space? Add domains to the blacklist and your cat will stay off those sites. |
+| `#features` 標題 | 把平凡的分頁，變成有牠的日常 | Make room for a little pet in your day |
+| 功能 A（清單第 1 項） | **五種小夥伴，任你挑**：貓、柴犬、兔子、史萊姆、鸚鵡，在工具列彈出視窗或設定頁選擇，換了立即生效。 | **Five animals to choose from** – cat, Shiba Inu, rabbit, slime or parrot. Pick one in the toolbar popup or on the settings page; the change applies right away. |
+| 功能 B（清單第 2 項） | **會飛的鸚鵡**：鸚鵡偶爾會飛到空中、懸停一會兒再飛往下一點或降落；坐、躺、睡只在地面。不想讓牠飛，關掉「會飛」就好。 | **A parrot that flies** – the parrot sometimes takes off, hovers in mid-air, then flies on or lands. Sitting, lying down and sleeping only happen on the ground. Turn off "Fly around" to keep it on the bottom of the page. |
+| 功能 1 | **陪你忙，也陪你放空**：你忙著工作，牠就在一般網頁底部走走、坐坐，躺下睡個覺；待機時偶爾轉頭看你，游標靠近還會跟著走。💤 | **Company through tasks and daydreams** – while you work, your pet wanders along the bottom of ordinary web pages, sits, lies down and drifts off to sleep. When idle, it occasionally turns to look at you; bring your cursor close and it follows along. 💤 |
+| 功能 2 | **把一點溫柔，留給牠**：點一下，看牠撒嬌冒出愛心；拖曳就能把牠拎起來，放開再落地。也別忘了打開工具列彈出視窗，餵牠吃頓飯。💖 | **A little affection goes a long way** – click for floating hearts, or drag to scoop your pet up and release to let it land. Open the toolbar popup when you want to treat it to a meal. 💖 |
+| 功能 3 | **讓牠說出你的心裡話**：安靜工作的空檔，讓牠依你設定的頻率隨機說說話，每種動物都有自己的專屬台詞；也能關閉內建台詞、加入自訂台詞，把熟悉的句子交給牠。 | **Little words that feel like you** – let your pet break the quiet with random chatter at a frequency you choose; each animal has lines of its own. Keep the built-in lines, add your own, or turn the built-in ones off and give it something personal to say. |
+| 功能 4 | **挑一身你喜歡的毛色**：從原色／橘色／黑色／奶油色四種內建毛色挑個眼緣，或自訂毛色與肚子色，讓網頁角落多一點你的色彩（只換調色盤，不改像素）。貓、柴犬、兔子、史萊姆都能換；鸚鵡維持原色。🎨 | **Find your favorite coat** – choose the original colors, orange, black or cream, or pick your own fur and belly colors for a familiar face in the corner of your page. Only the palette changes; the pixels stay the same. Works for the cat, Shiba Inu, rabbit and slime; the parrot keeps its own colors. 🎨 |
+| 功能 5 | **照顧牠，也記得照顧自己**：忙起來容易忘了休息，就讓久坐伸展、喝水提醒與番茄鐘陪你找回節奏；分頁沒有動物時，改用系統通知提醒你。💧 | **A small nudge to look after yourself** – deep in a task? Stretch and drink-water reminders, plus a Pomodoro timer, help you make room for a pause. When a tab has no pet, a system notification carries the reminder instead. 💧 |
+| 功能 6 | **分頁的忙碌，牠也會提醒**：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，牠會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。 | **A heads-up for busy tabs** – your pet lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements. |
+| 功能 7 | **留一點不被打擾的空間**：有些網頁想自己靜靜看？把指定網域加入黑名單，動物就不會在那裡出現。 | **Some pages are just for you** – want a little space? Add domains to the blacklist and your pet will stay off those sites. |
 | `#paid-characters` 標題（`h2`） | 付費角色（尚未開賣） | Paid characters (not on sale yet) |
 | 付費說明（`p`） | Pixel Cat 本身免費，內附貓咪角色。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下是開賣後的做法。 | Pixel Cat itself is free and comes with its cat characters. Characters you can buy separately will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once it is. |
 | 付費 1（`li`） | 一次性購買，不是訂閱。 | A one-time purchase, not a subscription. |
@@ -77,14 +79,14 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 | 隱私 4 | 只申請三個權限：storage、alarms、notifications。 | Asks for only three permissions: storage, alarms, notifications. |
 | 隱私付費註記（`p`，在隱私 1～4 之後、網站小標之前） | 目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。 | The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you act on the settings page, and will send only the license key. |
 | 網站小標（`h3`，在隱私 4 之後） | 本網站 | This website |
-| 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。目前版本的擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The current version of the extension never connects to Ko-fi or any other site. |
+| 網站說明（`p`） | 這個網站的首頁會從 Ko-fi（ko-fi.com）載入贊助按鈕；載入時你的瀏覽器會連到 Ko-fi，Ko-fi 會收到你的 IP 位址等連線資訊，並依 Ko-fi 自己的隱私權政策處理。擴充功能本身不會連到 Ko-fi 或任何其他網站。 | This website's home page loads a support button from Ko-fi (ko-fi.com). Your browser then connects to Ko-fi, which receives connection details such as your IP address and handles them under Ko-fi's own privacy policy. The extension itself never connects to Ko-fi or any other site. |
 | 隱私連結（`privacy.html`） | 閱讀完整的隱私權政策 | Read the full privacy policy |
 | `#language` 標題 | 說你的語言，念你的台詞 | Speaks your language, says your lines |
-| 語言說明 | 擴充功能提供繁體中文與 English 兩種介面，內建台詞也有中英兩套；預設跟隨瀏覽器語言，可以隨時在工具列彈出視窗一鍵切換，或到設定頁選擇。想讓牠說一句你喜歡的話？在設定頁加入自己的台詞就好。 | The extension comes in Traditional Chinese and English, built-in cat lines included. It follows your browser language by default; switch any time from the toolbar popup or the settings page. Have a favorite phrase you'd love it to say? Add your own lines on the settings page. |
+| 語言說明 | 擴充功能提供繁體中文與 English 兩種介面，內建台詞也有中英兩套；預設跟隨瀏覽器語言，可以隨時在工具列彈出視窗一鍵切換，或到設定頁選擇。想讓牠說一句你喜歡的話？在設定頁加入自己的台詞就好。 | The extension comes in Traditional Chinese and English, built-in lines included. It follows your browser language by default; switch any time from the toolbar popup or the settings page. Have a favorite phrase you'd love it to say? Add your own lines on the settings page. |
 | `#support` 標題 | 請創作者喝杯咖啡 | A coffee for the creator |
-| 支持說明 | 如果這隻小貓讓你的日常多了一點笑意，歡迎到 Ko-fi 請我喝杯咖啡。謝謝你，也喜歡這份小小的陪伴。 | If this little cat brings a smile to your day, you can buy me a coffee on Ko-fi. Thank you for giving this small companion a place in your day. |
+| 支持說明 | 如果這些小夥伴讓你的日常多了一點笑意，歡迎到 Ko-fi 請我喝杯咖啡。謝謝你，也喜歡這份小小的陪伴。 | If these little pets bring a smile to your day, you can buy me a coffee on Ko-fi. Thank you for giving these small companions a place in your day. |
 | Ko-fi 按鈕（§4.1） | 在 Ko-fi 支持我 | Support me on Ko-fi |
-| 頁尾 `footer` | 連結「隱私權政策」（`privacy.html`）、「問題回報」（`https://github.com/hhh25533/cat-extension-site/issues`）；`© 2026 Pixel Cat` | 連結「Privacy policy」、「Report an issue」 |
+| 頁尾 `footer` | 連結「隱私權政策」（`privacy.html`）、「問題回報」（`https://github.com/hhh25533/cat-extension-site/issues`）；`© 2026 Pixel Pets` | 連結「Privacy policy」、「Report an issue」 |
 
 ### 4.1 Ko-fi 連結（2026-12-06 起取代 Buy Me a Coffee）
 - Ko-fi 帳號是 `findingfun`（2026-12-06 使用者更正帳號），單一來源是 `assets/kofi.js` 的 `KOFI_ACCOUNT`（§4.2）。
@@ -117,12 +119,12 @@ Pixel Cat 像素貓（Chrome 擴充功能）的公開說明頁與隱私權政策
 - 隱私付費註記與網站說明描述的是**目前版本**不連網；付費功能上線時要同時更新本節、`privacy.html` 與隱私 1（本次不改 `privacy.html`）。
 
 ## 5. `privacy.html` 內容
-- 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-02 版。`privacy.html` 照抄成一對中英 `<article>`（`<article class="l-zh" lang="zh-Hant">` 與 `<article class="l-en" lang="en">` 相鄰，各含完整的一份政策；2026-12-06 起以 article 為配對單位，與現行頁面與 Y6 一致），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
-- `<title>`：`隱私權政策 Privacy Policy – Pixel Cat 像素貓`。頁首有回首頁連結（`index.html`，「← 回首頁」／「← Home」）與切換鈕。
+- 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-24 版（含 Ko-fi 贊助連結段落，位置在「網路與遠端程式碼」第一段之後，網址以純文字呈現、不是連結）。`privacy.html` 照抄成一對中英 `<article>`（`<article class="l-zh" lang="zh-Hant">` 與 `<article class="l-en" lang="en">` 相鄰，各含完整的一份政策；2026-12-06 起以 article 為配對單位，與現行頁面與 Y6 一致），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
+- `<title>`：`隱私權政策 Privacy Policy – Pixel Pets 像素寵物`。頁首有回首頁連結（`index.html`，「← 回首頁」／「← Home」）與切換鈕。
 - 正本裡給維護者看的 HTML 註解不抄進頁面。
 - **網站說明**（2026-12-06 新增，不是政策正本的一部分）：`<main>` 內、兩個 `<article>` 之前放 `<aside id="site-notice">`，內含一對中英 `p`，各自有一個連到 `index.html#privacy` 的連結（連結文字中文「首頁的「隱私」一節」、英文「the Privacy section of the home page」）。文案：
-  - 中文：`這份隱私權政策說明的是 Pixel Cat 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。`
-  - English：`This privacy policy covers the Pixel Cat extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.`
+  - 中文：`這份隱私權政策說明的是 Pixel Pets 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。`
+  - English：`This privacy policy covers the Pixel Pets extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.`
   - 這段說明網站，不改動政策正本的任何事實，所以不必回寫正本；正本是否也要提到網站，由使用者決定（README `TODO_FILL:`）。本 repo 取不到正本，不得宣稱已同步。
 
 ## 6. 安全規則（ASVS 5.0 L2 V3 Web Frontend Security；GitHub Pages 不能設回應標頭，所以用 meta）
