@@ -1,6 +1,6 @@
 {
   "zh": [
-    "Pixel Pets 像素寵物",
+    "Pixel Roomies 像素室友",
     "讓工作的日常，多一點小夥伴的溫柔：貓、柴犬、兔子、史萊姆或鸚鵡在網頁上散步、輕輕呼吸、說說話，也提醒專注的你歇一歇。🐾",
     "你的網頁小夥伴來了・Chrome 擴充功能・已上架 Chrome 線上應用程式商店",
     "把平凡的分頁，變成有牠的日常",
@@ -14,7 +14,7 @@
     "分頁的忙碌，牠也會提醒：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，牠會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。",
     "留一點不被打擾的空間：有些網頁想自己靜靜看？把指定網域加入黑名單，動物就不會在那裡出現。",
     "付費角色（尚未開賣）",
-    "Pixel Pets 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下說明開賣後的購買與使用方式。",
+    "Pixel Roomies 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色。目前尚未開賣，以下說明開賣後的購買與使用方式。",
     "一次性購買，不是訂閱。",
     "付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。",
     "換裝置時，可用同一組授權碼恢復購買。",
@@ -40,7 +40,7 @@
     "問題回報"
   ],
   "en": [
-    "Pixel Pets",
+    "Pixel Roomies",
     "A little company for your working day: a pixel cat, Shiba Inu, rabbit, slime or parrot strolls, breathes and chats on your web pages, with a nudge to take a well-earned break. 🐾",
     "Your little browsing companion is here · Chrome extension · Now available in the Chrome Web Store",
     "Make room for a little pet in your day",
@@ -54,7 +54,7 @@
     "A heads-up for busy tabs – your pet lets you know when the current tab's JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements.",
     "Some pages are just for you – want a little space? Add domains to the blacklist and your pet will stay off those sites.",
     "Paid characters (not on sale yet)",
-    "Pixel Pets itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once sales begin.",
+    "Pixel Roomies itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later. Nothing is on sale yet; here is how it will work once sales begin.",
     "A one-time purchase, not a subscription.",
     "After payment, you will receive a license key. Paste it into the extension's settings page, then download the character and select it.",
     "On a new device, use the same license key to restore your purchase.",
@@ -78,6 +78,6 @@
     "Support me on Ko-fi",
     "Privacy policy",
     "Report an issue",
-    "© 2026 Pixel Pets"
+    "© 2026 Pixel Roomies"
   ]
 }

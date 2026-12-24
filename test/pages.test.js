@@ -12,13 +12,13 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', '
 const HIDE_ZH = /html\[data-lang="en"\]\s+\.l-zh\s*\{\s*display:\s*none;?\s*\}/;
 const HIDE_EN = /html\[data-lang="zh-Hant"\]\s+\.l-en\s*\{\s*display:\s*none;?\s*\}/;
 // SITE-SPEC §4 的 <title> 與 meta[name=description] 逐字
-const TITLE = 'Pixel Pets 像素寵物｜有牠相伴的工作日常';
-const DESCRIPTION = '讓 Pixel Pets 像素寵物 Chrome 擴充功能陪你工作：貓、柴犬、兔子、史萊姆或會飛的鸚鵡在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with pixel pets that keep you company and nudge you to take a break.';
+const TITLE = 'Pixel Roomies 像素室友｜有牠相伴的工作日常';
+const DESCRIPTION = '讓 Pixel Roomies 像素室友 Chrome 擴充功能陪你工作：貓、柴犬、兔子、史萊姆或會飛的鸚鵡在網頁角落散步、打盹，也提醒你喝水與伸展。Bring a little warmth to your browser with pixel roomies that keep you company and nudge you to take a break.';
 // SITE-SPEC §4 表格的付費標題、付費說明、付費 1～6（§4.4）與隱私付費註記，逐字
 const PAID_HEADING_ZH = '付費角色（尚未開賣）';
 const PAID_HEADING_EN = 'Paid characters (not on sale yet)';
-const PAID_INTRO_ZH = 'Pixel Pets 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色，第一個是シマエナガ（銀喉長尾山雀）。目前尚未開賣，以下說明開賣後的購買與使用方式。';
-const PAID_INTRO_EN = 'Pixel Pets itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later, starting with the Shima-enaga (a long-tailed tit). Nothing is on sale yet; here is how it will work once sales begin.';
+const PAID_INTRO_ZH = 'Pixel Roomies 本身免費，內附貓、柴犬、兔子、史萊姆、鸚鵡五種動物。之後會推出可另外購買的角色。目前尚未開賣，以下說明開賣後的購買與使用方式。';
+const PAID_INTRO_EN = 'Pixel Roomies itself is free and comes with five animals: cat, Shiba Inu, rabbit, slime and parrot. Additional characters, sold separately, will come later. Nothing is on sale yet; here is how it will work once sales begin.';
 const PAID_ZH = [
   '一次性購買，不是訂閱。',
   '付款後會取得授權碼，貼到擴充功能的設定頁，下載角色後即可選用。',
@@ -372,5 +372,12 @@ describe('index.html（雙語說明頁）', () => {
       if (hostOf(href) === 'chromewebstore.google.com') storeHrefs.push(href);
     });
     expect(storeHrefs).toEqual([STORE_URL, STORE_URL]);
+  });
+
+  // X21：§4.4 改名，兩個頁面與 README 的原始碼不含舊產品名 Pixel Pets／像素寵物（寫法同 X17；「舊名 Pixel Cat」註記不在比對範圍）
+  test('X21 網站頁面與 README 不含舊產品名', () => {
+    for (const f of ['index.html', 'privacy.html', 'README.md']) {
+      expect(readRepoFile(f)).not.toMatch(/pixel pets|像素寵物/i);
+    }
   });
 });

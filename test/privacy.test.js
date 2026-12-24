@@ -12,10 +12,10 @@ const README = 'README.md';
 const TEXT = JSON.parse(readRepoFile('test/fixtures/privacy-text.json'));
 const ISSUES_URL = 'https://github.com/hhh25533/cat-extension-site/issues';
 // SITE-SPEC §5「網站說明」的中英文案（逐字）
-const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Pets 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
-const NOTICE_EN = "This privacy policy covers the Pixel Pets extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
+const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Roomies 擴充功能。本網站的首頁另外會從 Ko-fi 載入贊助按鈕，詳見首頁的「隱私」一節；這一頁不載入任何第三方內容。';
+const NOTICE_EN = "This privacy policy covers the Pixel Roomies extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
 // SITE-SPEC §5 的 <title> 逐字（en dash 是 U+2013）
-const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Pets 像素寵物';
+const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Roomies 像素室友';
 // SITE-SPEC §5、正本「網路與遠端程式碼」段的 Ko-fi 說明開頭句（各語言一句，逐字；用來確認放在對應的 article 內）
 const KOFI_LEAD_ZH = '工具列彈出視窗、設定頁與安裝後的歡迎頁各有一個 Ko-fi 贊助連結（https://ko-fi.com/findingfun）';
 const KOFI_LEAD_EN = 'The toolbar popup, the settings page and the welcome page shown after installation each have a Ko-fi support link (https://ko-fi.com/findingfun)';

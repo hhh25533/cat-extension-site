@@ -1,10 +1,10 @@
 {
   "zh": [
-    "Pixel Pets 像素寵物－隱私權政策",
+    "Pixel Roomies 像素室友－隱私權政策",
     "最後更新：2026-12-24",
-    "Pixel Pets 像素寵物（舊名 Pixel Cat 像素貓）是一個在網頁上顯示像素動物（貓、柴犬、兔子、史萊姆或鸚鵡）的 Chrome 擴充功能。",
+    "Pixel Roomies 像素室友（舊名 Pixel Cat 像素貓）是一個在網頁上顯示像素動物（貓、柴犬、兔子、史萊姆或鸚鵡）的 Chrome 擴充功能。",
     "摘要",
-    "Pixel Pets 不蒐集、不傳送、不販售、不分享任何個人資料，也不發出任何網路請求。",
+    "Pixel Roomies 不蒐集、不傳送、不販售、不分享任何個人資料，也不發出任何網路請求。",
     "擴充功能儲存的資料",
     "以下資料只存在你的裝置上（chrome.storage.local）：",
     "你的設定：選的動物、主題與顏色、鸚鵡是否飛行、介面語言、說話頻率、自訂台詞、提醒與番茄鐘選項、資源提醒門檻、網域黑名單。",
@@ -40,11 +40,11 @@
     "對本政策有疑問，請到 https://github.com/hhh25533/cat-extension-site/issues 開 issue。"
   ],
   "en": [
-    "Pixel Pets – Privacy Policy",
+    "Pixel Roomies – Privacy Policy",
     "Last updated: 2026-12-24",
-    "Pixel Pets (formerly Pixel Cat) is a Chrome extension that shows a pixel-art pet (cat, Shiba Inu, rabbit, slime or parrot) on web pages.",
+    "Pixel Roomies (formerly Pixel Cat) is a Chrome extension that shows a pixel-art pet (cat, Shiba Inu, rabbit, slime or parrot) on web pages.",
     "Summary",
-    "Pixel Pets does not collect, transmit, sell or share any personal data. It makes no network requests.",
+    "Pixel Roomies does not collect, transmit, sell or share any personal data. It makes no network requests.",
     "What the extension stores",
     "The following is saved only on your device, in chrome.storage.local:",
     "Your settings: the animal you picked, theme and colors, whether the parrot flies, interface language, speech frequency, custom lines, reminder and Pomodoro options, resource-alert thresholds, and your domain blacklist.",

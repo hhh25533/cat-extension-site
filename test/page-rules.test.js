@@ -224,12 +224,12 @@ describe('page-rules: 資源與外部連結白名單（SITE-SPEC §6 第 5、6 �
 
 describe('page-rules: 圖片 alt、雙語成對、html lang、切換鈕（SITE-SPEC §3.1、§6 第 7 條）', () => {
   test('R17 img 沒有 alt → IMG_ALT', async () => {
-    const html = mutate([' alt="Pixel Cat"', '']);
+    const html = mutate([' alt="Pixel Roomies"', '']);
     expect(await check(html)).toContain('IMG_ALT');
   });
 
   test('R17 img alt 只有空白 → IMG_ALT', async () => {
-    const html = mutate(['alt="Pixel Cat"', 'alt="  "']);
+    const html = mutate(['alt="Pixel Roomies"', 'alt="  "']);
     expect(await check(html)).toContain('IMG_ALT');
   });
 
