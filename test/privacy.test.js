@@ -16,6 +16,20 @@ const NOTICE_ZH = '這份隱私權政策說明的是 Pixel Pets 擴充功能。�
 const NOTICE_EN = "This privacy policy covers the Pixel Pets extension. Separately, this website's home page loads a support button from Ko-fi; see the Privacy section of the home page. This page loads no third-party content.";
 // SITE-SPEC §5 的 <title> 逐字（en dash 是 U+2013）
 const PRIVACY_TITLE = '隱私權政策 Privacy Policy – Pixel Pets 像素寵物';
+// SITE-SPEC §5、正本「網路與遠端程式碼」段的 Ko-fi 說明開頭句（各語言一句，逐字；用來確認放在對應的 article 內）
+const KOFI_LEAD_ZH = '工具列彈出視窗、設定頁與安裝後的歡迎頁各有一個 Ko-fi 贊助連結（https://ko-fi.com/findingfun）';
+const KOFI_LEAD_EN = 'The toolbar popup, the settings page and the welcome page shown after installation each have a Ko-fi support link (https://ko-fi.com/findingfun)';
+
+/** 收集 article.l-<lang> 的文字，空白正規化方式同 pageText；沒有對應 article 時回傳空字串（之後的 toContain 會失敗）。 */
+async function articleText(html, lang) {
+  const texts = [];
+  const rewriter = new HTMLRewriter().on(`article.l-${lang}`, {
+    element() { texts.push(''); },
+    text(t) { texts[texts.length - 1] += t.text; },
+  });
+  await rewriter.transform(new Response(html)).text();
+  return texts.join('').replace(/\s+/g, ' ');
+}
 
 describe('privacy.html（隱私權政策）', () => {
   // Y1：AC-S4、AC-S6，privacy.html 通過檢查器全部規則（含雙語成對、lang 與 class 一致）
@@ -29,6 +43,26 @@ describe('privacy.html（隱私權政策）', () => {
     const all = [...TEXT.zh, ...TEXT.en];
     expect(all.length).toBe(76);
     for (const s of all) expect(text).toContain(s);
+  });
+
+  // Y14：AC-S8，逐篇驗證：article.l-zh 的文字含 TEXT.zh 每一項，article.l-en 含 TEXT.en 每一項（不只驗整頁，L1 第 1 輪 F2）
+  test('Y14 article.l-zh 含 TEXT.zh 每一項，article.l-en 含 TEXT.en 每一項', async () => {
+    const html = readRepoFile(PAGE);
+    const zh = await articleText(html, 'zh');
+    const en = await articleText(html, 'en');
+    for (const s of TEXT.zh) expect(zh).toContain(s);
+    for (const s of TEXT.en) expect(en).toContain(s);
+  });
+
+  // Y15：AC-S8，Ko-fi 段落放在對應語言的 article 內：各篇含本語言的開頭句、不含另一語言的那句（L1 第 1 輪 F2）
+  test('Y15 每篇 article 含本語言的 Ko-fi 段開頭句，且不含另一語言的那句', async () => {
+    const html = readRepoFile(PAGE);
+    const zh = await articleText(html, 'zh');
+    const en = await articleText(html, 'en');
+    expect(zh).toContain(KOFI_LEAD_ZH);
+    expect(en).toContain(KOFI_LEAD_EN);
+    expect(zh).not.toContain(KOFI_LEAD_EN);
+    expect(en).not.toContain(KOFI_LEAD_ZH);
   });
 
   // Y3：AC-S8，沒有 TODO、沒有 HTML 註解、沒有 Buy Me a Coffee 連結

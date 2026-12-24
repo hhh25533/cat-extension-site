@@ -37,6 +37,29 @@ const PAID_EN = [
 ];
 const PRIVACY_NOTE_ZH = '目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，只送出授權碼。';
 const PRIVACY_NOTE_EN = 'The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you act on the settings page, and will send only the license key.';
+// SITE-SPEC §4 #features 清單的 9 條（功能 A、功能 B、功能 1～7，順序同清單；去掉粗體標記，逐字）
+const FEATURES_ZH = [
+  '五種小夥伴，任你挑：貓、柴犬、兔子、史萊姆、鸚鵡，在工具列彈出視窗或設定頁選擇，換了立即生效。',
+  '會飛的鸚鵡：鸚鵡偶爾會飛到空中、懸停一會兒再飛往下一點或降落；坐、躺、睡只在地面。不想讓牠飛，關掉「會飛」就好。',
+  '陪你忙，也陪你放空：你忙著工作，牠就在一般網頁底部走走、坐坐，躺下睡個覺；待機時偶爾轉頭看你，游標靠近還會跟著走。💤',
+  '把一點溫柔，留給牠：點一下，看牠撒嬌冒出愛心；拖曳就能把牠拎起來，放開再落地。也別忘了打開工具列彈出視窗，餵牠吃頓飯。💖',
+  '讓牠說出你的心裡話：安靜工作的空檔，讓牠依你設定的頻率隨機說說話，每種動物都有自己的專屬台詞；也能關閉內建台詞、加入自訂台詞，把熟悉的句子交給牠。',
+  '挑一身你喜歡的毛色：從原色／橘色／黑色／奶油色四種內建毛色挑個眼緣，或自訂毛色與肚子色，讓網頁角落多一點你的色彩（只換調色盤，不改像素）。貓、柴犬、兔子、史萊姆都能換；鸚鵡維持原色。🎨',
+  '照顧牠，也記得照顧自己：忙起來容易忘了休息，就讓久坐伸展、喝水提醒與番茄鐘陪你找回節奏；分頁沒有動物時，改用系統通知提醒你。💧',
+  '分頁的忙碌，牠也會提醒：目前分頁的 JS 記憶體、DOM 元素數或傳輸量超過你設定的門檻時，牠會告訴你，陪你留意工作中的分頁（數字是粗估，不是開發人員工具等級的量測）。',
+  '留一點不被打擾的空間：有些網頁想自己靜靜看？把指定網域加入黑名單，動物就不會在那裡出現。',
+];
+const FEATURES_EN = [
+  'Five animals to choose from – cat, Shiba Inu, rabbit, slime or parrot. Pick one in the toolbar popup or on the settings page; the change applies right away.',
+  'A parrot that flies – the parrot sometimes takes off, hovers in mid-air, then flies on or lands. Sitting, lying down and sleeping only happen on the ground. Turn off "Fly around" to keep it on the bottom of the page.',
+  'Company through tasks and daydreams – while you work, your pet wanders along the bottom of ordinary web pages, sits, lies down and drifts off to sleep. When idle, it occasionally turns to look at you; bring your cursor close and it follows along. 💤',
+  'A little affection goes a long way – click for floating hearts, or drag to scoop your pet up and release to let it land. Open the toolbar popup when you want to treat it to a meal. 💖',
+  'Little words that feel like you – let your pet break the quiet with random chatter at a frequency you choose; each animal has lines of its own. Keep the built-in lines, add your own, or turn the built-in ones off and give it something personal to say.',
+  'Find your favorite coat – choose the original colors, orange, black or cream, or pick your own fur and belly colors for a familiar face in the corner of your page. Only the palette changes; the pixels stay the same. Works for the cat, Shiba Inu, rabbit and slime; the parrot keeps its own colors. 🎨',
+  'A small nudge to look after yourself – deep in a task? Stretch and drink-water reminders, plus a Pomodoro timer, help you make room for a pause. When a tab has no pet, a system notification carries the reminder instead. 💧',
+  'A heads-up for busy tabs – your pet lets you know when the current tab\'s JS memory, DOM element count or transferred bytes pass a threshold you set, helping you keep an eye on the page as you work. Figures are rough estimates, not DevTools-grade measurements.',
+  'Some pages are just for you – want a little space? Add domains to the blacklist and your pet will stay off those sites.',
+];
 
 // SITE-SPEC §4 狀態列的商店連結（§4.4）逐字；不加查詢參數
 const STORE_URL = 'https://chromewebstore.google.com/detail/pixel-cat/eoademijbijcohppjamhidhadjlcadnl';
@@ -87,6 +110,21 @@ describe('index.html（雙語說明頁）', () => {
   test('X2 pageText 含 index-copy.json 的每一個中英文字串', async () => {
     const text = await pageText(readRepoFile('index.html'));
     for (const s of [...COPY.zh, ...COPY.en]) expect(text).toContain(s);
+  });
+
+  // X14：AC-S7，#features 的中文清單與英文清單各自恰好 9 條、逐字等於 §4（功能 A、B、1～7 順序），不混入另一語言（L1 第 1 輪 F1）
+  test('X14 #features 的中文清單與英文清單各 9 條，逐字等於 §4（功能 A、B、1～7 順序）', async () => {
+    const html = readRepoFile('index.html');
+    const zh = await textsOf(html, '#features ul.l-zh li');
+    const en = await textsOf(html, '#features ul.l-en li');
+    expect(zh.length).toBe(9);
+    expect(en.length).toBe(9);
+    expect(zh[0].startsWith('五種小夥伴')).toBe(true);
+    expect(zh[1].startsWith('會飛的鸚鵡')).toBe(true);
+    expect(en[0].startsWith('Five animals to choose from')).toBe(true);
+    expect(en[1].startsWith('A parrot that flies')).toBe(true);
+    expect(zh).toEqual(FEATURES_ZH);
+    expect(en).toEqual(FEATURES_EN);
   });
 
   // X3：AC-S7，全站唯一的 Ko-fi 連結是 a#kofi-link；全站不含 buymeacoffee／bmc-link
