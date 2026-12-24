@@ -245,7 +245,7 @@ describe('index.html（雙語說明頁）', () => {
 
   // X15：AC-S14，兩個頁面原始碼都不含付費字樣（不分大小寫），index.html 沒有 section#paid-characters
   test('X15 兩個頁面沒有付費內容（AC-S14）', async () => {
-    const PAID_WORDS = /premium|paid|polar|licens|purchase|checkout|付費|購買|訂閱|授權碼|開賣/gi;
+    const PAID_WORDS = /premium|paid|polar|licens|purchase|checkout|付費|購買|訂閱|授權碼|開賣|(?<!不)販售/gi;
     for (const f of ['index.html', 'privacy.html']) {
       expect(readRepoFile(f).match(PAID_WORDS) ?? []).toEqual([]);
     }
