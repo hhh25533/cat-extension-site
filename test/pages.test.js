@@ -254,14 +254,18 @@ describe('index.html（雙語說明頁）', () => {
     expect(sections).toBe(0);
   });
 
-  // X17：AC-S14，全頁原始碼不含「即將上架」「準備迎接」「coming soon」「on the way」（狀態已改為已上架）
-  test('X17 全頁原始碼不含 即將上架／準備迎接／coming soon／on the way', () => {
-    expect(readRepoFile('index.html')).not.toMatch(/即將上架|準備迎接|coming soon|on the way/i);
+  // X17：AC-S14，兩個頁面原始碼都不含「即將上架」「準備迎接」「coming soon」「on the way」（狀態已改為已上架）
+  test('X17 兩個頁面原始碼不含 即將上架／準備迎接／coming soon／on the way', () => {
+    for (const f of ['index.html', 'privacy.html']) {
+      expect(readRepoFile(f)).not.toMatch(/即將上架|準備迎接|coming soon|on the way/i);
+    }
   });
 
-  // X18：AC-S14，全頁原始碼不含人類創作字句（角色圖是 ChatGPT 生成；防退化，寫完即綠，變異 M3 驗證）
-  test('X18 全頁原始碼不含 手繪／手作／原創／親手／hand-drawn／hand-made／hand-crafted／original art', () => {
-    expect(readRepoFile('index.html')).not.toMatch(/手繪|手作|原創|親手|hand[- ]?(drawn|made|crafted)|original art/i);
+  // X18：AC-S14，兩個頁面原始碼都不含人類創作字句（角色圖是 ChatGPT 生成；防退化，寫完即綠，變異 M3 驗證）
+  test('X18 兩個頁面原始碼不含 手繪／手作／原創／親手／hand-drawn／hand-made／hand-crafted／original art', () => {
+    for (const f of ['index.html', 'privacy.html']) {
+      expect(readRepoFile(f)).not.toMatch(/手繪|手作|原創|親手|hand[- ]?(drawn|made|crafted)|original art/i);
+    }
   });
 
   // X19：AC-S14，#privacy 的 h3、ul、p 序列沒有付費註記：兩個 ul 之後是「本網站」小標與一對網站說明 p；原有「不發出任何網路請求」清單項目不變
