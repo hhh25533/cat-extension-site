@@ -112,6 +112,13 @@ describe('index.html（雙語說明頁）', () => {
     for (const s of [...COPY.zh, ...COPY.en]) expect(text).toContain(s);
   });
 
+  // X22：AC-S7，隱私 3 舊句已換成含動物位置紀錄的新文案，首頁不再含舊句
+  test('X22 pageText 不含隱私 3 的舊句（中文「只從網頁讀取效能計數與元素數量」、英文「an element count from pages」）', async () => {
+    const text = await pageText(readRepoFile('index.html'));
+    expect(text).not.toContain('只從網頁讀取效能計數與元素數量');
+    expect(text).not.toContain('an element count from pages');
+  });
+
   // X14：AC-S7，#features 的中文清單與英文清單各自恰好 9 條、逐字等於 §4（功能 A、B、1～7 順序），不混入另一語言（L1 第 1 輪 F1）
   test('X14 #features 的中文清單與英文清單各 9 條，逐字等於 §4（功能 A、B、1～7 順序）', async () => {
     const html = readRepoFile('index.html');
