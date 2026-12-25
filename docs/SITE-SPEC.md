@@ -123,7 +123,7 @@ Pixel Roomies 像素室友（舊名 Pixel Cat 像素貓；Chrome 擴充功能）
 - 隱私付費註記與網站說明描述的是**目前版本**不連網；付費功能上線時要同時更新本節、`privacy.html` 與隱私 1（本次不改 `privacy.html`）。
 
 ## 5. `privacy.html` 內容
-- 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-24 版（含 Ko-fi 贊助連結段落，位置在「網路與遠端程式碼」第一段之後，網址以純文字呈現、不是連結）。`privacy.html` 照抄成一對中英 `<article>`（`<article class="l-zh" lang="zh-Hant">` 與 `<article class="l-en" lang="en">` 相鄰，各含完整的一份政策；2026-12-06 起以 article 為配對單位，與現行頁面與 Y6 一致），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
+- 正本是擴充功能私有 repo 的 `docs/store/PRIVACY-POLICY.md`（中文）與 `docs/store/PRIVACY-POLICY.en.md`（英文），2026-12-25 版（擴充功能 0.2.1：動物的位置、面向與是否睡著改存在目前網站的 `sessionStorage`，不再存 `chrome.storage.local`；含 Ko-fi 贊助連結段落，位置在「網路與遠端程式碼」第一段之後，網址以純文字呈現、不是連結）。`privacy.html` 照抄成一對中英 `<article>`（`<article class="l-zh" lang="zh-Hant">` 與 `<article class="l-en" lang="en">` 相鄰，各含完整的一份政策；2026-12-06 起以 article 為配對單位，與現行頁面與 Y6 一致），不得增刪事實。正本改了，這頁要一起改（README 寫明）。
 - `<title>`：`隱私權政策 Privacy Policy – Pixel Roomies 像素室友`。頁首有回首頁連結（`index.html`，「← 回首頁」／「← Home」）與切換鈕。
 - 正本裡給維護者看的 HTML 註解不抄進頁面。
 - **網站說明**（2026-12-06 新增，不是政策正本的一部分）：`<main>` 內、兩個 `<article>` 之前放 `<aside id="site-notice">`，內含一對中英 `p`，各自有一個連到 `index.html#privacy` 的連結（連結文字中文「首頁的「隱私」一節」、英文「the Privacy section of the home page」）。文案：
