@@ -75,7 +75,7 @@ Pixel Roomies 像素室友（舊名 Pixel Cat 像素貓；Chrome 擴充功能）
 | 擴充功能小標（`h3`，在隱私 1～4 之前） | 擴充功能 | The extension |
 | 隱私 1 | 不發出任何網路請求；沒有分析、廣告或帳號。 | No network requests, no analytics, no ads, no accounts. |
 | 隱私 2 | 設定只存在你的裝置上。 | Settings stay on your device. |
-| 隱私 3 | 只從網頁讀取效能計數與元素數量，不讀網頁文字、表單或 cookie。 | Reads only performance counters and an element count from pages – never page text, forms or cookies. |
+| 隱私 3 | 從網頁只讀取效能計數、元素數量，以及自己存在該網站的動物位置紀錄；不讀網頁文字、表單或 cookie。 | Reads only performance counters, an element count and the pet-position record it saved on that site – never page text, forms or cookies. |
 | 隱私 4 | 只申請三個權限：storage、alarms、notifications。 | Asks for only three permissions: storage, alarms, notifications. |
 | 隱私付費註記（`p`，在隱私 1～4 之後、網站小標之前） | 目前版本不發出任何網路請求。付費功能推出後，只有你在設定頁操作時，擴充功能才會連到我們的伺服器，而且只送出授權碼。 | The current version makes no network requests. Once paid characters launch, the extension will connect to our server only when you take an action on the settings page, and will send only the license key. |
 | 網站小標（`h3`，在隱私 4 之後） | 本網站 | This website |
