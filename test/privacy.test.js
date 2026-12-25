@@ -37,11 +37,11 @@ describe('privacy.html（隱私權政策）', () => {
     expect(await checkPage(readRepoFile(PAGE), { exists })).toEqual([]);
   });
 
-  // Y2：AC-S8，正本的中英文字串逐字出現（fixture 共 76 個；不得刪減 fixture 來讓測試變綠）
+  // Y2：AC-S8，正本的中英文字串逐字出現（fixture 共 78 個；不得刪減 fixture 來讓測試變綠）
   test('Y2 pageText 含 privacy-text.json 的每一個中英文字串', async () => {
     const text = await pageText(readRepoFile(PAGE));
     const all = [...TEXT.zh, ...TEXT.en];
-    expect(all.length).toBe(76);
+    expect(all.length).toBe(78);
     for (const s of all) expect(text).toContain(s);
   });
 
@@ -52,6 +52,21 @@ describe('privacy.html（隱私權政策）', () => {
     const en = await articleText(html, 'en');
     for (const s of TEXT.zh) expect(zh).toContain(s);
     for (const s of TEXT.en) expect(en).toContain(s);
+  });
+
+  // Y16：AC-S8，頁面不留舊句子：正本已改寫或刪除的舊句（2026-12-24 版）逐字不得出現（§5 不得增刪事實）
+  test('Y16 pageText 不含 2026-12-24 版的舊句子', async () => {
+    const text = await pageText(readRepoFile(PAGE));
+    for (const s of [
+      '2026-12-24',
+      '動物上次的位置與狀態',
+      "the pet's last position and state",
+      '都不會被儲存或傳送',
+      'Nothing read from a page is stored or transmitted',
+      '在本機儲存你的設定與動物的狀態',
+      "Save your settings and the pet's state locally",
+      'The extension does not read page text',
+    ]) expect(text).not.toContain(s);
   });
 
   // Y15：AC-S8，Ko-fi 段落放在對應語言的 article 內：各篇含本語言的開頭句、不含另一語言的那句（L1 第 1 輪 F2）
